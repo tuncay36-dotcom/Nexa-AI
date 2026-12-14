@@ -1,60 +1,90 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kronos AI - Sayaç Testi</title>
-    <style>
-        body { background: #070b14; color: #f8fafc; font-family: system-ui, sans-serif; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; }
-        .box { width: 100%; max-width: 380px; background: #0f172a; padding: 24px; border-radius: 20px; border: 1px solid #1e293b; text-align: center; }
-        .counter { font-family: monospace; font-size: 32px; font-weight: 800; color: #06b6d4; margin: 12px 0; font-variant-numeric: tabular-nums; }
-        .sub { font-size: 12px; color: #94a3b8; margin-bottom: 16px; }
-        input { width: 100%; padding: 12px; margin-bottom: 10px; border-radius: 10px; border: 1px solid #334155; background: #070b14; color: #fff; box-sizing: border-box; font-size: 14px; outline: none; }
-        input:focus { border-color: #06b6d4; }
-        button { width: 100%; padding: 13px; border: none; border-radius: 10px; background: linear-gradient(135deg, #06b6d4, #3b82f6); color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
-        button:active { transform: scale(0.98); }
-        #msg { margin-top: 12px; font-size: 13px; color: #10b981; min-height: 18px; }
-    </style>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Nexa AI Bonus</title><script src="https://telegram.org"></script>
+<style>
+:root{--bg:#0e1624;--card:#162136;--in:#1d2b45;--lime:#a3e635;--blue:#3b82f6;--mut:#94a3b8}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
+body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
+.top{text-align:center;padding:8px;font-size:11px;color:var(--mut);border-bottom:1px solid #ffffff0d}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 15px}
+.av{width:44px;height:44px;border-radius:50%;background:#22c55e;border:2px solid #6366f1;display:flex;align-items:center;justify-content:center;font-weight:800}
+.pill{background:#a3e63526;color:var(--lime);padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.tab{display:none;padding:0 15px}.tab.on{display:block}
+.cnt{font-family:monospace;font-size:34px;font-weight:800;margin:10px 0;font-variant-numeric:tabular-nums}
+.row{display:flex;gap:10px;margin:10px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.card{background:var(--card);border-radius:16px;padding:14px;border:1px solid #ffffff0d;margin-bottom:10px}
+.btn{border:none;padding:11px 14px;border-radius:12px;font-weight:700;font-size:13px;cursor:pointer;flex:1}
+.lime{background:var(--lime);color:#0f172a}.blue{background:var(--blue);color:#fff}.dark{background:var(--in);color:var(--mut)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#111927;display:flex;justify-content:space-around;padding:8px 4px;border-top:1px solid #ffffff14}
+.nb{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);font-size:11px;padding:6px 10px;border-radius:12px;cursor:pointer}
+.nb.on{background:var(--lime);color:#0f172a;font-weight:700}
+.mod{display:none;position:fixed;inset:0;background:#000b;z-index:50;justify-content:center;align-items:center;padding:20px}
+.mod.on{display:flex}input{width:100%;padding:12px;border-radius:10px;background:var(--bg);border:1px solid #334155;color:#fff;margin:10px 0}
+#tst{position:fixed;top:45px;left:50%;transform:translateX(-50%);background:var(--lime);color:#0f172a;padding:8px 16px;border-radius:20px;font-weight:700;font-size:12px;display:none;z-index:99}
+</style>
 </head>
 <body>
-
-<div class="box">
-    <div style="font-size: 12px; color: #64748b;">120Hz HASSAS SAYAÇ MODÜLÜ</div>
-    <div class="counter" id="val">0.00000000</div>
-    <div class="sub">Aktif Bakiye: <b id="bal" style="color:#fff;">0.00</b> USDT | Hız: <b id="spd" style="color:#06b6d4;">1.0x</b></div>
-
-    <input type="text" id="addr" placeholder="Cüzdan Adresi (Test için boş bırakılabilir)">
-    <input type="number" id="amt" placeholder="Miktar (USDT)" step="0.1" min="1">
-    <button onclick="confirmTest()">İşlemi Onayla (Test)</button>
-    <div id="msg"></div>
+<div id="tst"></div>
+<div class="top">🟢 Bonus Sandbox Modu Aktif</div>
+<div class="hdr">
+  <div style="display:flex;align-items:center;gap:10px"><div class="av" id="av">TA</div>
+  <div><div style="font-size:12px;color:var(--mut)" id="un">Tuncay 3615</div><div style="font-weight:800">₮ <span id="hb">0.00</span> bUSDT</div></div></div>
+  <div class="pill" id="lv">★ 1. seviye</div>
 </div>
-
+<div id="t-tx" class="tab"><h3 style="margin-bottom:10px">Bonus Geçmişi</h3><div id="logs" style="font-size:12px;color:var(--mut)">Henüz işlem yok.</div></div>
+<div id="t-fr" class="tab"><h3 style="margin-bottom:10px">Arkadaşlarını Davet Et</h3>
+  <div class="row"><button class="btn dark" onclick="msg('Link kopyalandı!')">📋 Kopyala</button><button class="btn blue" onclick="msg('Davet paylaşıldı!')">✈️ Davet et</button></div>
+  <div class="card" style="background:#14452f"><b>Her davet için bonus ödülü</b><div style="font-size:12px;margin-top:6px">+10 Coin ve +0.2x Bonus Hızı</div></div>
+</div>
+<div id="t-fm" class="tab on">
+  <div style="font-size:12px;color:var(--mut)">Hız: <b id="hr" style="color:#fff">0.00 bUSDT/sa</b></div>
+  <div class="cnt">$<span id="ci">0</span>.<span style="color:var(--mut)" id="cd">000000000</span></div>
+  <div class="row"><button class="btn lime" onclick="claim()">📈 Kârı al</button><button class="btn dark" onclick="msg('Sanal Bonus simülasyonu')">❓ Nasıl çalışır?</button></div>
+  <div class="grid">
+    <div class="card"><div style="font-size:11px;color:var(--mut)">Coin'ler</div><b style="font-size:18px" id="cv">100</b></div>
+    <div class="card"><div style="font-size:11px;color:var(--mut)">Bonus Bakiye</div><b style="font-size:18px">$<span id="uv">0.0000</span></b></div>
+  </div>
+  <div class="row"><button class="btn blue" onclick="mOn(1)">⬆️ Bonus Yükle</button><button class="btn lime" onclick="msg('Çekim güncelleme sonrası açılacak')">⬇️ Çek</button></div>
+</div>
+<div id="t-gf" class="tab"><h3 style="margin-bottom:10px">Hediyeleri Aç</h3>
+  <div class="card" style="text-align:center;width:160px;cursor:pointer" onclick="gift()"><div style="font-size:44px;margin:10px 0">🎁</div><b>Bonus Kutusu</b><div style="font-size:11px;color:var(--lime);margin-top:4px">Dokun ve Aç</div></div>
+</div>
+<div id="t-ac" class="tab">
+  <div class="grid">
+    <div class="card"><div style="font-size:11px;color:var(--mut)">bUSDT Bakiyesi</div><b id="au">0.00 bUSDT</b></div>
+    <div class="card"><div style="font-size:11px;color:var(--mut)">Coin Bakiyesi</div><b id="ac">100</b></div>
+  </div>
+  <button class="btn dark" style="width:100%" onclick="rst()">🔄 Bonus Verilerini Sıfırla</button>
+</div>
+<div class="mod" id="mod"><div class="card" style="width:100%;max-width:340px">
+  <b>Bonus bUSDT Yükle</b><div style="font-size:11px;color:var(--mut);margin-top:4px">Sanal bonus bakiyesidir, sayacı hızlandırır.</div>
+  <input type="number" id="amt" placeholder="Bonus tutarı girin (Örn: 50)">
+  <div class="row"><button class="btn dark" onclick="mOn(0)">İptal</button><button class="btn lime" onclick="dep()">Onayla</button></div>
+</div></div>
+<div class="nav">
+  <div class="nb" onclick="go('tx',this)">⇅<span>İşlem</span></div>
+  <div class="nb" onclick="go('fr',this)">👥<span>Arkadaşlar</span></div>
+  <div class="nb on" onclick="go('fm',this)">₮<span>Farm</span></div>
+  <div class="nb" onclick="go('gf',this)">🎁<span>Hediyeler</span></div>
+  <div class="nb" onclick="go('ac',this)">👤<span>Hesap</span></div>
+</div>
 <script>
-    let acc = 0, bal = 0, rate = 0.005, last = performance.now();
-
-    function loop(now) {
-        acc += ((now - last) / 1000) * rate;
-        last = now;
-        document.getElementById('val').innerText = acc.toFixed(8);
-        requestAnimationFrame(loop);
-    }
-    requestAnimationFrame(loop);
-
-    function confirmTest() {
-        const amt = parseFloat(document.getElementById('amt').value);
-        if (!amt || amt <= 0) {
-            document.getElementById('msg').style.color = '#ef4444';
-            document.getElementById('msg').innerText = 'Geçerli bir USDT miktarı girin.';
-            return;
-        }
-        bal += amt;
-        rate += amt * 0.001;
-        document.getElementById('bal').innerText = bal.toFixed(2);
-        document.getElementById('spd').innerText = (rate / 0.005).toFixed(1) + 'x';
-        document.getElementById('amt').value = '';
-        document.getElementById('msg').style.color = '#10b981';
-        document.getElementById('msg').innerText = `+${amt} USDT test bakiyesi tanımlandı.`;
-    }
+const tg=window.Telegram?.WebApp;if(tg){tg.expand();const u=tg.initDataUnsafe?.user;if(u){un.innerText=u.first_name;av.innerText=u.first_name.slice(0,2).toUpperCase()}}
+let s=JSON.parse(localStorage.getItem('nx_b'))||{u:0,c:100,a:0,l:[]},lt=performance.now();
+const rate=()=>s.u*0.000001+0.000002;
+function loop(n){s.a+=((n-lt)/1000)*rate();lt=n;const p=s.a.toFixed(9).split('.');ci.innerText=p[0];cd.innerText=p[1];requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+function sync(){hb.innerText=s.u.toFixed(2);au.innerText=s.u.toFixed(2)+' bUSDT';uv.innerText=s.u.toFixed(4);cv.innerText=ac.innerText=s.c;lv.innerText=`★ ${Math.min(10,Math.floor(s.u/50)+1)}. seviye`;hr.innerText=(rate()*3600).toFixed(4)+' bUSDT/sa';if(s.l.length)logs.innerHTML=s.l.map(x=>`<div class="card">${x}</div>`).join('');localStorage.setItem('nx_b',JSON.stringify(s))}
+function claim(){if(s.a<1e-5)return msg('Yeterli tutar birikmedi');s.u+=s.a;s.l.unshift(`✅ +${s.a.toFixed(6)} bUSDT sayaçtan toplandı`);s.a=0;sync();msg('Bonus bakiyeye eklendi!')}
+function mOn(v){mod.classList.toggle('on',!!v)}
+function dep(){const v=parseFloat(amt.value);if(!v||v<=0)return msg('Geçerli tutar girin');s.u+=v;s.l.unshift(`🎁 +${v} bUSDT Bonus yüklendi`);amt.value='';mOn(0);sync();msg(`+${v} bUSDT bonus eklendi!`)}
+function gift(){const w=Math.floor(Math.random()*50)+10;s.c+=w;s.l.unshift(`🎁 +${w} Bonus Coin kazanıldı`);sync();msg(`+${w} Bonus Coin çıktı!`)}
+function rst(){localStorage.removeItem('nx_b');s={u:0,c:100,a:0,l:[]};logs.innerHTML='Henüz işlem yok.';sync();msg('Bonus verileri sıfırlandı')}
+function msg(t){tst.innerText=t;tst.style.display='block';setTimeout(()=>tst.style.display='none',2200)}
+function go(id,el){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+id).classList.add('on');el.classList.add('on')}
+sync();
 </script>
 </body>
 </html>
