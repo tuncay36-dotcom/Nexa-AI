@@ -31,7 +31,7 @@ body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
 <div class="top">🟢 Bonus Sandbox Modu Aktif</div>
 <div class="hdr">
   <div style="display:flex;align-items:center;gap:10px"><div class="av" id="av">TA</div>
-  <div><div style="font-size:12px;color:var(--mut)" id="un">Tuncay 3615</div><div style="font-weight:800">₮ <span id="hb">0.00</span> bUSDT</div></div></div>
+  <div><div style="font-size:12px;color:var(--mut)" id="un">Yükleniyor...</div><div style="font-weight:800">₮ <span id="hb">0.00</span> bUSDT</div></div></div>
   <div class="pill" id="lv">★ 1. seviye</div>
 </div>
 <div id="t-tx" class="tab"><h3 style="margin-bottom:10px">İşlem Geçmişi</h3><div id="logs" style="font-size:12px;color:var(--mut)">Henüz işlem yok.</div></div>
@@ -85,21 +85,34 @@ body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
   <div class="nb" onclick="go('ac',this)">👤<span>Hesap</span></div>
 </div>
 <script>
-const DB="https://"+"firebaseio.com",tg=window.Telegram?.WebApp;
-let uid="3615",uname="Tuncay 3615";
-if(tg){tg.expand();const u=tg.initDataUnsafe?.user;if(u){uid=String(u.id);uname=u.first_name;un.innerText=uname;av.innerText=uname.slice(0,2).toUpperCase()}}
-const refLink="https://"+"t.me/NexaAIpulse_bot?startapp=ref_"+uid;
+const DB="https://firebaseio.com",tg=window.Telegram?.WebApp;
+let uid="",uname="Misafir",refLink="";
+if(tg){
+  tg.ready();
+  tg.expand();
+  const u=tg.initDataUnsafe?.user;
+  if(u&&u.id){uid=String(u.id);uname=u.first_name||"Kullanıcı";}
+}
+if(!uid){
+  uid=localStorage.getItem('nx_uid')||String(Math.floor(100000+Math.random()*900000));
+  localStorage.setItem('nx_uid',uid);
+}
+un.innerText=uname+" ("+uid+")";
+av.innerText=uname.slice(0,2).toUpperCase();
+refLink="https://t.me/NexaAIpulse_bot?startapp=ref_"+uid;
 rbox.innerText=refLink;
+
 let raw=JSON.parse(localStorage.getItem('nx_b3'))||{};
 let s={u:Number(raw.u)||0,c:Number(raw.c)||100,a:Number(raw.a)||0,r:Number(raw.r)||0,d:Number(raw.d)||0,g:Number(raw.g)||0,l:Array.isArray(raw.l)?raw.l:[]},lt=performance.now();
 const rate=()=>((s.u*0.000001)+0.000002)*(1+(s.r*0.2));
 function loop(n){s.a+=((n-lt)/1000)*rate();lt=n;const p=(isNaN(s.a)?0:s.a).toFixed(9).split('.');ci.innerText=p[0];cd.innerText=p[1];requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
+
 async function initDB(){try{const res=await fetch(`${DB}/users/${uid}.json`),d=await res.json();if(!d){const sp=tg?.initDataUnsafe?.start_param||"";if(sp.startsWith("ref_")){const rid=sp.replace("ref_","");if(rid&&rid!==uid){const rr=await fetch(`${DB}/users/${rid}.json`),rd=await rr.json();if(rd)await fetch(`${DB}/users/${rid}.json`,{method:"PATCH",body:JSON.stringify({refs:(rd.refs||0)+1,coins:(rd.coins||100)+10})})}}await fetch(`${DB}/users/${uid}.json`,{method:"PUT",body:JSON.stringify({name:uname,refs:0,coins:s.c})})}else{s.r=Number(d.refs)||0;if((Number(d.coins)||0)>s.c)s.c=Number(d.coins);sync()}}catch(e){}}
 function sync(){hb.innerText=s.u.toFixed(2);au.innerText=s.u.toFixed(2)+' bUSDT';uv.innerText=s.u.toFixed(4);cv.innerText=s.c;dp.innerText=`${s.d.toFixed(2)} / 10 bUSDT`;rc.innerText=s.r+' Kişi';re.innerText=`+${s.r*10} Coin`;lv.innerText=`★ ${Math.min(10,Math.floor(s.u/50)+1)}. seviye`;hr.innerText=(rate()*3600).toFixed(4)+' bUSDT/sa';wlock.innerText=s.d>=10?'🔓 Çekim kilidi açık':'🔒 Çekim için en az 10 bUSDT yükleme gerekli';wlock.style.color=s.d>=10?'#a3e635':'#f87171';const rem=86400000-(Date.now()-s.g);gstat.innerText=rem>0?`⏳ ${Math.ceil(rem/3600000)} saat kaldı`:'✨ Açılmaya Hazır';if(s.l.length)logs.innerHTML=s.l.map(x=>`<div class="card">${x}</div>`).join('');localStorage.setItem('nx_b3',JSON.stringify(s))}
 function copyText(txt,m){const el=document.createElement('textarea');el.value=txt;document.body.appendChild(el);el.select();document.execCommand('copy');document.body.removeChild(el);msg(m)}
 function cpRef(){copyText(refLink,'Referans linki kopyalandı!')}
-function shRef(){const u="https://"+"t.me/share/url?url="+encodeURIComponent(refLink)+"&text="+encodeURIComponent('Nexa AI ile kazanmaya başla!');tg?.openTelegramLink?tg.openTelegramLink(u):cpRef()}
+function shRef(){const u="https://t.me"+encodeURIComponent(refLink)+"&text="+encodeURIComponent('Nexa AI ile kazanmaya başla!');tg?.openTelegramLink?tg.openTelegramLink(u):cpRef()}
 function claim(){if(s.a<1e-5)return msg('Yeterli tutar birikmedi');s.u+=s.a;s.l.unshift(`✅ +${s.a.toFixed(6)} bUSDT sayaçtan toplandı`);s.a=0;sync();msg('Bonus bakiyeye eklendi!')}
 function mOn(id,v){document.getElementById(id).classList.toggle('on',!!v)}
 function dep(){const v=parseFloat(amt.value);if(!v||v<=0)return msg('Geçerli tutar girin');s.u+=v;s.d+=v;s.l.unshift(`⬆️ +${v} bUSDT Bonus yüklendi`);amt.value='';mOn('dep',0);sync();msg(`+${v} bUSDT eklendi!`)}
