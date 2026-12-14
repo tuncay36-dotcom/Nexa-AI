@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -23,7 +24,7 @@ body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
 .mod{display:none;position:fixed;inset:0;background:#000b;z-index:50;justify-content:center;align-items:center;padding:20px}
 .mod.on{display:flex}input{width:100%;padding:12px;border-radius:10px;background:var(--bg);border:1px solid #334155;color:#fff;margin:8px 0}
 .addr{background:var(--bg);padding:10px;border-radius:8px;font-family:monospace;font-size:13px;color:var(--lime);margin:8px 0;display:flex;justify-content:space-between;align-items:center}
-#tst{position:fixed;top:45px;left:50%;transform:translateX(-50%);background:var(--lime);color:#0f172a;padding:8px 16px;border-radius:20px;font-weight:700;font-size:12px;display:none;z-index:99}
+#tst{position:fixed;top:45px;left:50%;transform:translateX(-50%);background:var(--lime);color:#0f172a;padding:8px 16px;border-radius:20px;font-weight:700;font-size:12px;display:none;z-index:99;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -53,24 +54,25 @@ body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
   </div>
   <div class="row"><button class="btn blue" onclick="mOn('dep',1)">⬆️ Yatır</button><button class="btn lime" onclick="mOn('wdr',1)">⬇️ Çek (USDT)</button></div>
 </div>
-<div id="t-gf" class="tab"><h3 style="margin-bottom:10px">Hediyeleri Aç</h3>
-  <div class="card" style="text-align:center;width:160px;cursor:pointer" onclick="gift()"><div style="font-size:44px;margin:10px 0">🎁</div><b>Bonus Kutusu</b><div style="font-size:11px;color:var(--lime);margin-top:4px">Dokun ve Aç</div></div>
+<div id="t-gf" class="tab"><h3 style="margin-bottom:10px">Günlük Bonus Sandığı</h3>
+  <div class="card" style="text-align:center;width:175px;cursor:pointer" onclick="gift()"><div style="font-size:44px;margin:10px 0">🎁</div><b>Günlük Sandık</b><div id="gstat" style="font-size:11px;color:var(--lime);margin-top:6px">Açılmaya Hazır</div></div>
 </div>
 <div id="t-ac" class="tab">
   <div class="grid">
     <div class="card"><div style="font-size:11px;color:var(--mut)">bUSDT Bakiyesi</div><b id="au">0.00 bUSDT</b></div>
-    <div class="card"><div style="font-size:11px;color:var(--mut)">Coin Bakiyesi</div><b id="ac">100</b></div>
+    <div class="card"><div style="font-size:11px;color:var(--mut)">Yüklenen Bonus</div><b id="dp">0.00 / 10 bUSDT</b></div>
   </div>
   <button class="btn dark" style="width:100%" onclick="rst()">🔄 Bonus Verilerini Sıfırla</button>
 </div>
 <div class="mod" id="dep"><div class="card" style="width:100%;max-width:340px">
   <b>Bonus Yatırma Adresi (Test)</b>
   <div class="addr"><span>aaaaaaaaaaaaa</span><button class="btn dark" style="flex:0;padding:4px 8px;font-size:11px" onclick="navigator.clipboard?.writeText('aaaaaaaaaaaaa');msg('Adres kopyalandı')">Kopyala</button></div>
-  <input type="number" id="amt" placeholder="Miktar girin (Örn: 50)">
+  <input type="number" id="amt" placeholder="Miktar girin (Min. 10 bUSDT)">
   <div class="row"><button class="btn dark" onclick="mOn('dep',0)">İptal</button><button class="btn lime" onclick="dep()">Onayla</button></div>
 </div></div>
 <div class="mod" id="wdr"><div class="card" style="width:100%;max-width:340px">
-  <b>USDT Çekim Talebi (Simülasyon)</b>
+  <b>USDT Çekim Talebi</b>
+  <div id="wlock" style="font-size:11px;color:#f87171;margin-top:4px">🔒 Çekim için en az 10 bUSDT yükleme gerekli</div>
   <input type="text" id="waddr" placeholder="Alıcı USDT Adresi">
   <input type="number" id="wamt" placeholder="Çekilecek USDT Miktarı">
   <div class="row"><button class="btn dark" onclick="mOn('wdr',0)">İptal</button><button class="btn lime" onclick="wdr()">USDT Çek</button></div>
@@ -86,22 +88,23 @@ body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
 const DB="https://firebaseio.com",tg=window.Telegram?.WebApp;
 let uid="3615",uname="Tuncay 3615";
 if(tg){tg.expand();const u=tg.initDataUnsafe?.user;if(u){uid=String(u.id);uname=u.first_name;un.innerText=uname;av.innerText=uname.slice(0,2).toUpperCase()}}
-const refLink=`https://t.me{uid}`;
-let s=JSON.parse(localStorage.getItem('nx_b'))||{u:0,c:100,a:0,r:0,l:[]},lt=performance.now();
-const rate=()=>(s.u*0.000001+0.000002)*(1+s.r*0.2);
-function loop(n){s.a+=((n-lt)/1000)*rate();lt=n;const p=s.a.toFixed(9).split('.');ci.innerText=p[0];cd.innerText=p[1];requestAnimationFrame(loop)}
+const refLink="https://t.me/NexaAIpulse_bot?startapp=ref_"+uid;
+let raw=JSON.parse(localStorage.getItem('nx_b3'))||{};
+let s={u:Number(raw.u)||0,c:Number(raw.c)||100,a:Number(raw.a)||0,r:Number(raw.r)||0,d:Number(raw.d)||0,g:Number(raw.g)||0,l:Array.isArray(raw.l)?raw.l:[]},lt=performance.now();
+const rate=()=>((s.u*0.000001)+0.000002)*(1+(s.r*0.2));
+function loop(n){s.a+=((n-lt)/1000)*rate();lt=n;const p=(isNaN(s.a)?0:s.a).toFixed(9).split('.');ci.innerText=p[0];cd.innerText=p[1];requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-async function initDB(){try{const res=await fetch(`${DB}/users/${uid}.json`),d=await res.json();if(!d){const sp=tg?.initDataUnsafe?.start_param||"";if(sp.startsWith("ref_")){const rid=sp.replace("ref_","");if(rid&&rid!==uid){const rr=await fetch(`${DB}/users/${rid}.json`),rd=await rr.json();if(rd)await fetch(`${DB}/users/${rid}.json`,{method:"PATCH",body:JSON.stringify({refs:(rd.refs||0)+1,coins:(rd.coins||100)+10})})}}await fetch(`${DB}/users/${uid}.json`,{method:"PUT",body:JSON.stringify({name:uname,refs:0,coins:s.c})})}else{s.r=d.refs||0;if(d.coins>s.c)s.c=d.coins;sync()}}catch(e){}}
-function sync(){hb.innerText=s.u.toFixed(2);au.innerText=s.u.toFixed(2)+' bUSDT';uv.innerText=s.u.toFixed(4);cv.innerText=ac.innerText=s.c;rc.innerText=s.r+' Kişi';re.innerText=`+${s.r*10} Coin`;lv.innerText=`★ ${Math.min(10,Math.floor(s.u/50)+1)}. seviye`;hr.innerText=(rate()*3600).toFixed(4)+' bUSDT/sa';if(s.l.length)logs.innerHTML=s.l.map(x=>`<div class="card">${x}</div>`).join('');localStorage.setItem('nx_b',JSON.stringify(s))}
+async function initDB(){try{const res=await fetch(`${DB}/users/${uid}.json`),d=await res.json();if(!d){const sp=tg?.initDataUnsafe?.start_param||"";if(sp.startsWith("ref_")){const rid=sp.replace("ref_","");if(rid&&rid!==uid){const rr=await fetch(`${DB}/users/${rid}.json`),rd=await rr.json();if(rd)await fetch(`${DB}/users/${rid}.json`,{method:"PATCH",body:JSON.stringify({refs:(rd.refs||0)+1,coins:(rd.coins||100)+10})})}}await fetch(`${DB}/users/${uid}.json`,{method:"PUT",body:JSON.stringify({name:uname,refs:0,coins:s.c})})}else{s.r=Number(d.refs)||0;if((Number(d.coins)||0)>s.c)s.c=Number(d.coins);sync()}}catch(e){}}
+function sync(){hb.innerText=s.u.toFixed(2);au.innerText=s.u.toFixed(2)+' bUSDT';uv.innerText=s.u.toFixed(4);cv.innerText=s.c;dp.innerText=`${s.d.toFixed(2)} / 10 bUSDT`;rc.innerText=s.r+' Kişi';re.innerText=`+${s.r*10} Coin`;lv.innerText=`★ ${Math.min(10,Math.floor(s.u/50)+1)}. seviye`;hr.innerText=(rate()*3600).toFixed(4)+' bUSDT/sa';wlock.innerText=s.d>=10?'🔓 Çekim kilidi açık':'🔒 Çekim için en az 10 bUSDT yükleme gerekli';wlock.style.color=s.d>=10?'#a3e635':'#f87171';const rem=86400000-(Date.now()-s.g);gstat.innerText=rem>0?`⏳ ${Math.ceil(rem/3600000)} saat kaldı`:'✨ Açılmaya Hazır';if(s.l.length)logs.innerHTML=s.l.map(x=>`<div class="card">${x}</div>`).join('');localStorage.setItem('nx_b3',JSON.stringify(s))}
 function cpRef(){navigator.clipboard?.writeText(refLink);msg('Referans linki kopyalandı!')}
-function shRef(){const u=`https://t.me{encodeURIComponent(refLink)}&text=${encodeURIComponent('Nexa AI ile kazanmaya başla!')}`;tg?.openTelegramLink?tg.openTelegramLink(u):cpRef()}
+function shRef(){const u="https://t.me"+encodeURIComponent(refLink)+"&text="+encodeURIComponent('Nexa AI ile kazanmaya başla!');tg?.openTelegramLink?tg.openTelegramLink(u):cpRef()}
 function claim(){if(s.a<1e-5)return msg('Yeterli tutar birikmedi');s.u+=s.a;s.l.unshift(`✅ +${s.a.toFixed(6)} bUSDT sayaçtan toplandı`);s.a=0;sync();msg('Bonus bakiyeye eklendi!')}
 function mOn(id,v){document.getElementById(id).classList.toggle('on',!!v)}
-function dep(){const v=parseFloat(amt.value);if(!v||v<=0)return msg('Geçerli tutar girin');s.u+=v;s.l.unshift(`⬆️ +${v} bUSDT Bonus yüklendi`);amt.value='';mOn('dep',0);sync();msg(`+${v} bUSDT eklendi!`)}
-function wdr(){const v=parseFloat(wamt.value),ad=waddr.value.trim();if(!ad)return msg('Adres girin');if(!v||v<=0||v>s.u)return msg('Yetersiz bakiye');s.u-=v;s.l.unshift(`⬇️ -${v} USDT çekim talebi (${ad.slice(0,8)}...)`);wamt.value=waddr.value='';mOn('wdr',0);sync();msg(`${v} USDT çekim talebi oluşturuldu!`)}
-function gift(){const w=Math.floor(Math.random()*50)+10;s.c+=w;s.l.unshift(`🎁 +${w} Bonus Coin kazanıldı`);sync();msg(`+${w} Bonus Coin çıktı!`)}
-function rst(){localStorage.removeItem('nx_b');s={u:0,c:100,a:0,r:0,l:[]};logs.innerHTML='Henüz işlem yok.';sync();msg('Veriler sıfırlandı')}
-function msg(t){tst.innerText=t;tst.style.display='block';setTimeout(()=>tst.style.display='none',2200)}
+function dep(){const v=parseFloat(amt.value);if(!v||v<=0)return msg('Geçerli tutar girin');s.u+=v;s.d+=v;s.l.unshift(`⬆️ +${v} bUSDT Bonus yüklendi`);amt.value='';mOn('dep',0);sync();msg(`+${v} bUSDT eklendi!`)}
+function wdr(){if(s.d<10)return msg('Çekim için minimum 10 bUSDT yüklemelisiniz!');const v=parseFloat(wamt.value),ad=waddr.value.trim();if(!ad)return msg('Adres girin');if(!v||v<=0||v>s.u)return msg('Yetersiz bakiye');s.u-=v;s.l.unshift(`⬇️ -${v} USDT çekim talebi (${ad.slice(0,8)}...)`);wamt.value=waddr.value='';mOn('wdr',0);sync();msg(`${v} USDT çekim talebi oluşturuldu!`)}
+function gift(){const rem=86400000-(Date.now()-s.g);if(rem>0)return msg(`Günlük sandık için ${Math.ceil(rem/3600000)} saat bekleyin!`);const w=Math.floor(Math.random()*50)+10;s.c+=w;s.g=Date.now();s.l.unshift(`🎁 Günlük sandıktan +${w} Coin kazanıldı`);sync();msg(`+${w} Günlük Bonus Coin çıktı!`)}
+function rst(){localStorage.removeItem('nx_b3');s={u:0,c:100,a:0,r:0,d:0,g:0,l:[]};logs.innerHTML='Henüz işlem yok.';sync();msg('Veriler sıfırlandı')}
+function msg(t){tst.innerText=t;tst.style.display='block';setTimeout(()=>tst.style.display='none',2400)}
 function go(id,el){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+id).classList.add('on');el.classList.add('on')}
 sync();initDB();
 </script>
