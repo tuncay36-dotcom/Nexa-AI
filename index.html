@@ -36,7 +36,11 @@ body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
 </div>
 <div id="t-tx" class="tab"><h3 style="margin-bottom:10px">İşlem Geçmişi</h3><div id="logs" style="font-size:12px;color:var(--mut)">Henüz işlem yok.</div></div>
 <div id="t-fr" class="tab"><h3 style="margin-bottom:10px">Arkadaşlarını Davet Et</h3>
-  <div class="row"><button class="btn dark" onclick="msg('Link kopyalandı!')">📋 Kopyala</button><button class="btn blue" onclick="msg('Davet paylaşıldı!')">✈️ Davet et</button></div>
+  <div class="grid">
+    <div class="card"><div style="font-size:11px;color:var(--mut)">Toplam Davet</div><b style="font-size:20px;color:var(--lime)" id="rc">0 Kişi</b></div>
+    <div class="card"><div style="font-size:11px;color:var(--mut)">Referans Kazancı</div><b style="font-size:20px" id="re">+0 Coin</b></div>
+  </div>
+  <div class="row"><button class="btn dark" onclick="cpRef()">📋 Kopyala</button><button class="btn blue" onclick="shRef()">✈️ Davet et</button></div>
   <div class="card" style="background:#14452f"><b>Her davet için bonus ödülü</b><div style="font-size:12px;margin-top:6px">+10 Coin ve +0.2x Bonus Hızı</div></div>
 </div>
 <div id="t-fm" class="tab on">
@@ -79,21 +83,27 @@ body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
   <div class="nb" onclick="go('ac',this)">👤<span>Hesap</span></div>
 </div>
 <script>
-const tg=window.Telegram?.WebApp;if(tg){tg.expand();const u=tg.initDataUnsafe?.user;if(u){un.innerText=u.first_name;av.innerText=u.first_name.slice(0,2).toUpperCase()}}
-let s=JSON.parse(localStorage.getItem('nx_b'))||{u:0,c:100,a:0,l:[]},lt=performance.now();
-const rate=()=>s.u*0.000001+0.000002;
+const DB="https://firebaseio.com",tg=window.Telegram?.WebApp;
+let uid="3615",uname="Tuncay 3615";
+if(tg){tg.expand();const u=tg.initDataUnsafe?.user;if(u){uid=String(u.id);uname=u.first_name;un.innerText=uname;av.innerText=uname.slice(0,2).toUpperCase()}}
+const refLink=`https://t.me{uid}`;
+let s=JSON.parse(localStorage.getItem('nx_b'))||{u:0,c:100,a:0,r:0,l:[]},lt=performance.now();
+const rate=()=>(s.u*0.000001+0.000002)*(1+s.r*0.2);
 function loop(n){s.a+=((n-lt)/1000)*rate();lt=n;const p=s.a.toFixed(9).split('.');ci.innerText=p[0];cd.innerText=p[1];requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
-function sync(){hb.innerText=s.u.toFixed(2);au.innerText=s.u.toFixed(2)+' bUSDT';uv.innerText=s.u.toFixed(4);cv.innerText=ac.innerText=s.c;lv.innerText=`★ ${Math.min(10,Math.floor(s.u/50)+1)}. seviye`;hr.innerText=(rate()*3600).toFixed(4)+' bUSDT/sa';if(s.l.length)logs.innerHTML=s.l.map(x=>`<div class="card">${x}</div>`).join('');localStorage.setItem('nx_b',JSON.stringify(s))}
+async function initDB(){try{const res=await fetch(`${DB}/users/${uid}.json`),d=await res.json();if(!d){const sp=tg?.initDataUnsafe?.start_param||"";if(sp.startsWith("ref_")){const rid=sp.replace("ref_","");if(rid&&rid!==uid){const rr=await fetch(`${DB}/users/${rid}.json`),rd=await rr.json();if(rd)await fetch(`${DB}/users/${rid}.json`,{method:"PATCH",body:JSON.stringify({refs:(rd.refs||0)+1,coins:(rd.coins||100)+10})})}}await fetch(`${DB}/users/${uid}.json`,{method:"PUT",body:JSON.stringify({name:uname,refs:0,coins:s.c})})}else{s.r=d.refs||0;if(d.coins>s.c)s.c=d.coins;sync()}}catch(e){}}
+function sync(){hb.innerText=s.u.toFixed(2);au.innerText=s.u.toFixed(2)+' bUSDT';uv.innerText=s.u.toFixed(4);cv.innerText=ac.innerText=s.c;rc.innerText=s.r+' Kişi';re.innerText=`+${s.r*10} Coin`;lv.innerText=`★ ${Math.min(10,Math.floor(s.u/50)+1)}. seviye`;hr.innerText=(rate()*3600).toFixed(4)+' bUSDT/sa';if(s.l.length)logs.innerHTML=s.l.map(x=>`<div class="card">${x}</div>`).join('');localStorage.setItem('nx_b',JSON.stringify(s))}
+function cpRef(){navigator.clipboard?.writeText(refLink);msg('Referans linki kopyalandı!')}
+function shRef(){const u=`https://t.me{encodeURIComponent(refLink)}&text=${encodeURIComponent('Nexa AI ile kazanmaya başla!')}`;tg?.openTelegramLink?tg.openTelegramLink(u):cpRef()}
 function claim(){if(s.a<1e-5)return msg('Yeterli tutar birikmedi');s.u+=s.a;s.l.unshift(`✅ +${s.a.toFixed(6)} bUSDT sayaçtan toplandı`);s.a=0;sync();msg('Bonus bakiyeye eklendi!')}
 function mOn(id,v){document.getElementById(id).classList.toggle('on',!!v)}
 function dep(){const v=parseFloat(amt.value);if(!v||v<=0)return msg('Geçerli tutar girin');s.u+=v;s.l.unshift(`⬆️ +${v} bUSDT Bonus yüklendi`);amt.value='';mOn('dep',0);sync();msg(`+${v} bUSDT eklendi!`)}
 function wdr(){const v=parseFloat(wamt.value),ad=waddr.value.trim();if(!ad)return msg('Adres girin');if(!v||v<=0||v>s.u)return msg('Yetersiz bakiye');s.u-=v;s.l.unshift(`⬇️ -${v} USDT çekim talebi (${ad.slice(0,8)}...)`);wamt.value=waddr.value='';mOn('wdr',0);sync();msg(`${v} USDT çekim talebi oluşturuldu!`)}
 function gift(){const w=Math.floor(Math.random()*50)+10;s.c+=w;s.l.unshift(`🎁 +${w} Bonus Coin kazanıldı`);sync();msg(`+${w} Bonus Coin çıktı!`)}
-function rst(){localStorage.removeItem('nx_b');s={u:0,c:100,a:0,l:[]};logs.innerHTML='Henüz işlem yok.';sync();msg('Veriler sıfırlandı')}
+function rst(){localStorage.removeItem('nx_b');s={u:0,c:100,a:0,r:0,l:[]};logs.innerHTML='Henüz işlem yok.';sync();msg('Veriler sıfırlandı')}
 function msg(t){tst.innerText=t;tst.style.display='block';setTimeout(()=>tst.style.display='none',2200)}
 function go(id,el){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+id).classList.add('on');el.classList.add('on')}
-sync();
+sync();initDB();
 </script>
 </body>
 </html>
