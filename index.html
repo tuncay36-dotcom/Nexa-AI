@@ -21,7 +21,8 @@ body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
 .nb{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--mut);font-size:11px;padding:6px 10px;border-radius:12px;cursor:pointer}
 .nb.on{background:var(--lime);color:#0f172a;font-weight:700}
 .mod{display:none;position:fixed;inset:0;background:#000b;z-index:50;justify-content:center;align-items:center;padding:20px}
-.mod.on{display:flex}input{width:100%;padding:12px;border-radius:10px;background:var(--bg);border:1px solid #334155;color:#fff;margin:10px 0}
+.mod.on{display:flex}input{width:100%;padding:12px;border-radius:10px;background:var(--bg);border:1px solid #334155;color:#fff;margin:8px 0}
+.addr{background:var(--bg);padding:10px;border-radius:8px;font-family:monospace;font-size:13px;color:var(--lime);margin:8px 0;display:flex;justify-content:space-between;align-items:center}
 #tst{position:fixed;top:45px;left:50%;transform:translateX(-50%);background:var(--lime);color:#0f172a;padding:8px 16px;border-radius:20px;font-weight:700;font-size:12px;display:none;z-index:99}
 </style>
 </head>
@@ -33,7 +34,7 @@ body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
   <div><div style="font-size:12px;color:var(--mut)" id="un">Tuncay 3615</div><div style="font-weight:800">₮ <span id="hb">0.00</span> bUSDT</div></div></div>
   <div class="pill" id="lv">★ 1. seviye</div>
 </div>
-<div id="t-tx" class="tab"><h3 style="margin-bottom:10px">Bonus Geçmişi</h3><div id="logs" style="font-size:12px;color:var(--mut)">Henüz işlem yok.</div></div>
+<div id="t-tx" class="tab"><h3 style="margin-bottom:10px">İşlem Geçmişi</h3><div id="logs" style="font-size:12px;color:var(--mut)">Henüz işlem yok.</div></div>
 <div id="t-fr" class="tab"><h3 style="margin-bottom:10px">Arkadaşlarını Davet Et</h3>
   <div class="row"><button class="btn dark" onclick="msg('Link kopyalandı!')">📋 Kopyala</button><button class="btn blue" onclick="msg('Davet paylaşıldı!')">✈️ Davet et</button></div>
   <div class="card" style="background:#14452f"><b>Her davet için bonus ödülü</b><div style="font-size:12px;margin-top:6px">+10 Coin ve +0.2x Bonus Hızı</div></div>
@@ -46,7 +47,7 @@ body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
     <div class="card"><div style="font-size:11px;color:var(--mut)">Coin'ler</div><b style="font-size:18px" id="cv">100</b></div>
     <div class="card"><div style="font-size:11px;color:var(--mut)">Bonus Bakiye</div><b style="font-size:18px">$<span id="uv">0.0000</span></b></div>
   </div>
-  <div class="row"><button class="btn blue" onclick="mOn(1)">⬆️ Bonus Yükle</button><button class="btn lime" onclick="msg('Çekim güncelleme sonrası açılacak')">⬇️ Çek</button></div>
+  <div class="row"><button class="btn blue" onclick="mOn('dep',1)">⬆️ Yatır</button><button class="btn lime" onclick="mOn('wdr',1)">⬇️ Çek (USDT)</button></div>
 </div>
 <div id="t-gf" class="tab"><h3 style="margin-bottom:10px">Hediyeleri Aç</h3>
   <div class="card" style="text-align:center;width:160px;cursor:pointer" onclick="gift()"><div style="font-size:44px;margin:10px 0">🎁</div><b>Bonus Kutusu</b><div style="font-size:11px;color:var(--lime);margin-top:4px">Dokun ve Aç</div></div>
@@ -58,10 +59,17 @@ body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
   </div>
   <button class="btn dark" style="width:100%" onclick="rst()">🔄 Bonus Verilerini Sıfırla</button>
 </div>
-<div class="mod" id="mod"><div class="card" style="width:100%;max-width:340px">
-  <b>Bonus bUSDT Yükle</b><div style="font-size:11px;color:var(--mut);margin-top:4px">Sanal bonus bakiyesidir, sayacı hızlandırır.</div>
-  <input type="number" id="amt" placeholder="Bonus tutarı girin (Örn: 50)">
-  <div class="row"><button class="btn dark" onclick="mOn(0)">İptal</button><button class="btn lime" onclick="dep()">Onayla</button></div>
+<div class="mod" id="dep"><div class="card" style="width:100%;max-width:340px">
+  <b>Bonus Yatırma Adresi (Test)</b>
+  <div class="addr"><span>aaaaaaaaaaaaa</span><button class="btn dark" style="flex:0;padding:4px 8px;font-size:11px" onclick="navigator.clipboard?.writeText('aaaaaaaaaaaaa');msg('Adres kopyalandı')">Kopyala</button></div>
+  <input type="number" id="amt" placeholder="Miktar girin (Örn: 50)">
+  <div class="row"><button class="btn dark" onclick="mOn('dep',0)">İptal</button><button class="btn lime" onclick="dep()">Onayla</button></div>
+</div></div>
+<div class="mod" id="wdr"><div class="card" style="width:100%;max-width:340px">
+  <b>USDT Çekim Talebi (Simülasyon)</b>
+  <input type="text" id="waddr" placeholder="Alıcı USDT Adresi">
+  <input type="number" id="wamt" placeholder="Çekilecek USDT Miktarı">
+  <div class="row"><button class="btn dark" onclick="mOn('wdr',0)">İptal</button><button class="btn lime" onclick="wdr()">USDT Çek</button></div>
 </div></div>
 <div class="nav">
   <div class="nb" onclick="go('tx',this)">⇅<span>İşlem</span></div>
@@ -78,10 +86,11 @@ function loop(n){s.a+=((n-lt)/1000)*rate();lt=n;const p=s.a.toFixed(9).split('.'
 requestAnimationFrame(loop);
 function sync(){hb.innerText=s.u.toFixed(2);au.innerText=s.u.toFixed(2)+' bUSDT';uv.innerText=s.u.toFixed(4);cv.innerText=ac.innerText=s.c;lv.innerText=`★ ${Math.min(10,Math.floor(s.u/50)+1)}. seviye`;hr.innerText=(rate()*3600).toFixed(4)+' bUSDT/sa';if(s.l.length)logs.innerHTML=s.l.map(x=>`<div class="card">${x}</div>`).join('');localStorage.setItem('nx_b',JSON.stringify(s))}
 function claim(){if(s.a<1e-5)return msg('Yeterli tutar birikmedi');s.u+=s.a;s.l.unshift(`✅ +${s.a.toFixed(6)} bUSDT sayaçtan toplandı`);s.a=0;sync();msg('Bonus bakiyeye eklendi!')}
-function mOn(v){mod.classList.toggle('on',!!v)}
-function dep(){const v=parseFloat(amt.value);if(!v||v<=0)return msg('Geçerli tutar girin');s.u+=v;s.l.unshift(`🎁 +${v} bUSDT Bonus yüklendi`);amt.value='';mOn(0);sync();msg(`+${v} bUSDT bonus eklendi!`)}
+function mOn(id,v){document.getElementById(id).classList.toggle('on',!!v)}
+function dep(){const v=parseFloat(amt.value);if(!v||v<=0)return msg('Geçerli tutar girin');s.u+=v;s.l.unshift(`⬆️ +${v} bUSDT Bonus yüklendi`);amt.value='';mOn('dep',0);sync();msg(`+${v} bUSDT eklendi!`)}
+function wdr(){const v=parseFloat(wamt.value),ad=waddr.value.trim();if(!ad)return msg('Adres girin');if(!v||v<=0||v>s.u)return msg('Yetersiz bakiye');s.u-=v;s.l.unshift(`⬇️ -${v} USDT çekim talebi (${ad.slice(0,8)}...)`);wamt.value=waddr.value='';mOn('wdr',0);sync();msg(`${v} USDT çekim talebi oluşturuldu!`)}
 function gift(){const w=Math.floor(Math.random()*50)+10;s.c+=w;s.l.unshift(`🎁 +${w} Bonus Coin kazanıldı`);sync();msg(`+${w} Bonus Coin çıktı!`)}
-function rst(){localStorage.removeItem('nx_b');s={u:0,c:100,a:0,l:[]};logs.innerHTML='Henüz işlem yok.';sync();msg('Bonus verileri sıfırlandı')}
+function rst(){localStorage.removeItem('nx_b');s={u:0,c:100,a:0,l:[]};logs.innerHTML='Henüz işlem yok.';sync();msg('Veriler sıfırlandı')}
 function msg(t){tst.innerText=t;tst.style.display='block';setTimeout(()=>tst.style.display='none',2200)}
 function go(id,el){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+id).classList.add('on');el.classList.add('on')}
 sync();
