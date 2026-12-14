@@ -105,7 +105,7 @@ av.innerText=uname.slice(0,2).toUpperCase();
 refLink="https://"+"t.me/"+"NexaAIpulse_bot?startapp=ref_"+uid;
 rbox.innerText=refLink;
 
-let raw=JSON.parse(localStorage.getItem('nx_en1'))||{};
+let raw=JSON.parse(localStorage.getItem('nx_en3'))||{};
 let s={u:Number(raw.u)||0,c:Number(raw.c)||100,a:Number(raw.a)||0,r:Number(raw.r)||0,d:Number(raw.d)||0,g:Number(raw.g)||0,l:Array.isArray(raw.l)?raw.l:[]},lt=performance.now();
 const rate=()=>((s.u*0.000001)+0.000002)*(1+(s.r*0.2));
 
@@ -117,9 +117,9 @@ function loop(n){
 }
 requestAnimationFrame(loop);
 
-async function initDB(){
+async function syncFromDB(){
   try{
-    const res=await fetch(`${DB}/users/${uid}.json`);
+    const res=await fetch(`${DB}/users/${uid}.json?t=${Date.now()}`);
     if(!res.ok)throw new Error();
     const d=await res.json();
     dbstat.innerText="🟢 Database Connected (ID: "+uid+")";
@@ -140,8 +140,14 @@ async function initDB(){
       }
       await fetch(`${DB}/users/${uid}.json`,{method:"PUT",body:JSON.stringify({name:uname,refs:0,coins:s.c,balance:s.u,deposited:s.d,referredBy:refBy})});
     }else{
-      s.r=Number(d.refs)||0;
-      if((Number(d.coins)||0)>s.c)s.c=Number(d.coins);
+      if(d.balance!==undefined&&Number(d.balance)!==s.u){
+        const diff=Number(d.balance)-s.u;
+        s.u=Number(d.balance);
+        if(diff>0){s.d+=diff;s.l.unshift(`✅ +${diff.toFixed(2)} bUSDT Synced from Database`);}
+      }
+      if(d.deposited!==undefined)s.d=Math.max(s.d,Number(d.deposited)||0);
+      if(d.coins!==undefined)s.c=Number(d.coins)||s.c;
+      if(d.refs!==undefined)s.r=Number(d.refs)||0;
       await checkApprovedDeposits();
       sync();
     }
@@ -150,7 +156,7 @@ async function initDB(){
 
 async function checkApprovedDeposits(){
   try{
-    const res=await fetch(`${DB}/deposits/${uid}.json`),deps=await res.json();
+    const res=await fetch(`${DB}/deposits/${uid}.json?t=${Date.now()}`),deps=await res.json();
     if(!deps)return;
     for(const [txId,tx] of Object.entries(deps)){
       if(tx.status==="approved"){
@@ -174,7 +180,7 @@ function sync(){
   const rem=86400000-(Date.now()-s.g);
   gstat.innerText=rem>0?`⏳ ${Math.ceil(rem/3600000)}h left`:'✨ Ready to Open';
   if(s.l.length)logs.innerHTML=s.l.map(x=>`<div class="card">${x}</div>`).join('');
-  localStorage.setItem('nx_en1',JSON.stringify(s));
+  localStorage.setItem('nx_en3',JSON.stringify(s));
 }
 function copyText(txt,m){const el=document.createElement('textarea');el.value=txt;document.body.appendChild(el);el.select();document.execCommand('copy');document.body.removeChild(el);msg(m)}
 function cpRef(){copyText(refLink,'Referral link copied!')}
@@ -195,11 +201,11 @@ async function dep(){
 
 function wdr(){if(s.d<10)return msg('Deposit at least 10 bUSDT to unlock withdrawal!');const v=parseFloat(wamt.value),ad=waddr.value.trim();if(!ad)return msg('Enter recipient address');if(!v||v<=0||v>s.u)return msg('Insufficient balance');s.u-=v;s.l.unshift(`⬇️ -${v} USDT Withdrawal (${ad.slice(0,8)}...)`);wamt.value=waddr.value='';mOn('wdr',0);sync();saveDB();msg(`${v} USDT withdrawal submitted!`)}
 function gift(){const rem=86400000-(Date.now()-s.g);if(rem>0)return msg(`Wait ${Math.ceil(rem/3600000)}h for next daily chest!`);const w=Math.floor(Math.random()*50)+10;s.c+=w;s.g=Date.now();s.l.unshift(`🎁 +${w} Coins from Daily Chest`);sync();saveDB();msg(`You won +${w} Bonus Coins!`)}
-function rst(){localStorage.removeItem('nx_en1');s={u:0,c:100,a:0,r:0,d:0,g:0,l:[]};logs.innerHTML='No transactions yet.';sync();saveDB();msg('Local cache cleared')}
+function rst(){localStorage.removeItem('nx_en3');s={u:0,c:100,a:0,r:0,d:0,g:0,l:[]};logs.innerHTML='No transactions yet.';sync();saveDB();msg('Local cache cleared')}
 function msg(t){tst.innerText=t;tst.style.display='block';setTimeout(()=>tst.style.display='none',2400)}
 function go(id,el){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+id).classList.add('on');el.classList.add('on')}
-setInterval(checkApprovedDeposits,10000);
-sync();initDB();
+setInterval(syncFromDB,5000);
+sync();syncFromDB();
 </script>
 </body>
 </html>
