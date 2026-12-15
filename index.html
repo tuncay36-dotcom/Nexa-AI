@@ -93,82 +93,128 @@ body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
 </div>
 
 <script>
-const DB="https://firebaseio.com",BOT="NexaAIpulse_bot",APP="app",PIN="1234";
-const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
-const u=tg?.initDataUnsafe?.user, uid=String(u?.id||localStorage.getItem('id')||Math.floor(1e5+Math.random()*9e5));
-localStorage.setItem('id',uid); const uname=u?.first_name||"User";
-const sp=tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('startapp')||"";
-const rLink=`https://t.me{BOT}/${APP}?startapp=ref_${uid}`;
-un.innerText=`${uname} (${uid})`; av.innerText=uname.slice(0,2).toUpperCase(); rbox.innerText=rLink;
+const DB = "https://firebaseio.com";
+const BOT = "NexaAIpulse_bot";
+const APP = "app";
+const PIN = "1234";
 
-let s={name:uname,bal:0,coins:100,refs:0,dep:0,lc:Date.now(),lg:0,tx:[]},taps=0;
-const msg=t=>{tst.innerText=t;tst.style.display='block';setTimeout(()=>tst.style.display='none',2200)};
-const cp=t=>navigator.clipboard.writeText(t).then(()=>msg("Copied!"));
-const sh=()=>tg?tg.openTelegramLink(`https://t.me{encodeURIComponent(rLink)}`):cp(rLink);
-const mOn=(i,v)=>{document.getElementById(i).classList.toggle('on',!!v);if(i=='adm'&&v)loadReqs()};
-const go=(i,e)=>{document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+i).classList.add('on');e.classList.add('on');ui()};
-const spd=()=>0.0072*(1+s.refs*0.2);
+const tg = window.Telegram && window.Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
+const uid = String((u && u.id) || localStorage.getItem('id') || Math.floor(100000 + Math.random() * 900000));
+localStorage.setItem('id', uid);
+const uname = (u && u.first_name) || "User";
+const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('startapp') || "";
+const rLink = "https://t.me" + BOT + "/" + APP + "?startapp=ref_" + uid;
 
-setInterval(()=>{const p=(((Date.now()-s.lc)/36e5)*spd()).toFixed(9).split('.');ci.innerText=p[0];cd.innerText=p[1]},100);
+un.innerText = uname + " (" + uid + ")";
+av.innerText = uname.slice(0, 2).toUpperCase();
+rbox.innerText = rLink;
 
-async function claim(){
-  const m=((Date.now()-s.lc)/36e5)*spd(); if(m<1e-6)return msg("Wait...");
-  s.bal=+(s.bal+m).toFixed(6); s.lc=Date.now(); s.tx.unshift({t:"Claim",a:`+${m.toFixed(5)}`,s:"OK"}); ui(); await save(); msg("Claimed!");
+let s = {name: uname, bal: 0, coins: 100, refs: 0, dep: 0, lc: Date.now(), lg: 0, tx: []}, taps = 0;
+const msg = t => { tst.innerText = t; tst.style.display = 'block'; setTimeout(() => tst.style.display = 'none', 2200); };
+const cp = t => navigator.clipboard.writeText(t).then(() => msg("Copied!"));
+const sh = () => tg ? tg.openTelegramLink("https://t.me" + encodeURIComponent(rLink)) : cp(rLink);
+const mOn = (i, v) => { document.getElementById(i).classList.toggle('on', !!v); if (i == 'adm' && v) loadReqs(); };
+const go = (i, e) => { document.querySelectorAll('.tab,.nb').forEach(x => x.classList.remove('on')); document.getElementById('t-' + i).classList.add('on'); e.classList.add('on'); ui(); };
+const spd = () => 0.0072 * (1 + s.refs * 0.2);
+
+setInterval(() => {
+  const p = (((Date.now() - s.lc) / 3600000) * spd()).toFixed(9).split('.');
+  ci.innerText = p[0]; cd.innerText = p[1];
+}, 100);
+
+async function claim() {
+  const m = ((Date.now() - s.lc) / 3600000) * spd();
+  if (m < 0.000001) return msg("Wait...");
+  s.bal = +(s.bal + m).toFixed(6); s.lc = Date.now();
+  s.tx.unshift({t: "Claim", a: "+" + m.toFixed(5), s: "OK"});
+  ui(); await save(); msg("Claimed!");
 }
-async function gift(){
-  if(Date.now()-s.lg<864e5)return msg("Wait 24h");
-  s.bal=+(s.bal+0.02).toFixed(6); s.coins+=25; s.lg=Date.now(); s.tx.unshift({t:"Gift",a:"+0.02 bUSDT",s:"OK"}); ui(); await save(); msg("+0.02 bUSDT!");
+
+async function gift() {
+  if (Date.now() - s.lg < 86400000) return msg("Wait 24h");
+  s.bal = +(s.bal + 0.02).toFixed(6); s.coins += 25; s.lg = Date.now();
+  s.tx.unshift({t: "Gift", a: "+0.02 bUSDT", s: "OK"});
+  ui(); await save(); msg("+0.02 bUSDT!");
 }
-async function req(type){
-  const amt=+(type=='DEPOSIT'?damt.value:wamt.value), info=type=='DEPOSIT'?dtx.value:wadr.value;
-  if(type=='DEPOSIT'&&amt<10)return msg("Min 10 bUSDT");
-  if(type=='WITHDRAW'&&(s.dep<10||amt<=0||amt>s.bal||!info))return msg("Locked or invalid");
-  if(type=='WITHDRAW')s.bal=+(s.bal-amt).toFixed(6);
-  const id="r"+Date.now();
-  await fetch(`${DB}/reqs/${id}.json`,{method:'PUT',body:JSON.stringify({id,type,uid,uname,amt,info,st:'pending'})});
-  s.tx.unshift({t:type,a:`${amt} bUSDT`,s:"PENDING"}); ui(); await save(); mOn('dep',0); mOn('wdr',0); msg("Sent!");
+
+async function req(type) {
+  const amt = +(type == 'DEPOSIT' ? damt.value : wamt.value);
+  const info = type == 'DEPOSIT' ? dtx.value : wadr.value;
+  if (type == 'DEPOSIT' && amt < 10) return msg("Min 10 bUSDT");
+  if (type == 'WITHDRAW' && (s.dep < 10 || amt <= 0 || amt > s.bal || !info)) return msg("Locked or invalid");
+  if (type == 'WITHDRAW') s.bal = +(s.bal - amt).toFixed(6);
+  const id = "r" + Date.now();
+  await fetch(DB + "/reqs/" + id + ".json", {method: 'PUT', body: JSON.stringify({id, type, uid, uname, amt, info, st: 'pending'})});
+  s.tx.unshift({t: type, a: amt + " bUSDT", s: "PENDING"});
+  ui(); await save(); mOn('dep', 0); mOn('wdr', 0); msg("Sent!");
 }
-function ui(){
-  hb.innerText=s.bal.toFixed(4); cv.innerText=s.coins; rc.innerText=s.refs; re.innerText=`+${s.refs*10} Coins`;
-  hr.innerText=`${spd().toFixed(4)} bUSDT/h`; dp.innerText=`${s.dep}/10 bUSDT`;
-  wl.innerText=s.dep>=10?"✅ Unlocked":"🔒 Min 10 bUSDT deposit required";
-  gs.innerText=Date.now()-s.lg>=864e5?"Ready":"⏳ Wait 24h";
-  logs.innerHTML=(s.tx||[]).map(x=>`<div style="display:flex;justify-content:space-between;padding:4px 0"><span>${x.t}</span><b>${x.a} (${x.s})</b></div>`).join('')||"No history.";
+
+function ui() {
+  hb.innerText = s.bal.toFixed(4); cv.innerText = s.coins; rc.innerText = s.refs; re.innerText = "+" + (s.refs * 10) + " Coins";
+  hr.innerText = spd().toFixed(4) + " bUSDT/h"; dp.innerText = s.dep + "/10 bUSDT";
+  wl.innerText = s.dep >= 10 ? "✅ Unlocked" : "🔒 Min 10 bUSDT deposit required";
+  gs.innerText = Date.now() - s.lg >= 86400000 ? "Ready" : "⏳ Wait 24h";
+  logs.innerHTML = (s.tx || []).map(x => `<div style="display:flex;justify-content:space-between;padding:4px 0"><span>${x.t}</span><b>${x.a} (${x.s})</b></div>`).join('') || "No history.";
 }
-async function sync(){
-  const d=await(await fetch(`${DB}/users/${uid}.json`)).json();
-  if(d){s={...s,...d};if(!s.tx)s.tx=[]}
-  else{
-    if(sp.startsWith("ref_")){
-      const inv=sp.slice(4), idata=await(await fetch(`${DB}/users/${inv}.json`)).json();
-      if(inv!==uid&&idata)await fetch(`${DB}/users/${inv}.json`,{method:'PATCH',body:JSON.stringify({refs:(idata.refs||0)+1,coins:(idata.coins||100)+10})});
+
+async function sync() {
+  try {
+    const res = await fetch(DB + "/users/" + uid + ".json");
+    if (!res.ok) throw new Error();
+    const d = await res.json();
+    if (d) { s = {...s, ...d}; if (!s.tx) s.tx = []; }
+    else {
+      if (sp.startsWith("ref_")) {
+        const inv = sp.slice(4);
+        const ir = await fetch(DB + "/users/" + inv + ".json");
+        const idata = await ir.json();
+        if (inv !== uid && idata) {
+          await fetch(DB + "/users/" + inv + ".json", {
+            method: 'PATCH',
+            body: JSON.stringify({refs: (idata.refs || 0) + 1, coins: (idata.coins || 100) + 10})
+          });
+        }
+      }
+      await save();
     }
-    await save();
+    st.innerText = "🟢 Database Connected (" + uid + ")";
+    ui();
+  } catch (e) {
+    st.innerText = "🔴 DB Error (Check Firebase Rules)";
   }
-  st.innerText=`🟢 Connected (${uid})`; ui();
 }
-const save=()=>fetch(`${DB}/users/${uid}.json`,{method:'PUT',body:JSON.stringify(s)});
 
-function admTap(){if(++taps>=5){taps=0;if(prompt("PIN")==PIN)mOn('adm',1)}}
-async function loadReqs(){
-  const d=await(await fetch(`${DB}/reqs.json`)).json()||{};
-  areqs.innerHTML=Object.values(d).reverse().map(r=>`<div class="card" style="background:var(--bg)"><b>${r.type} ${r.amt}</b> (${r.uname}-${r.uid})<br>${r.info} [${r.st}]
-  ${r.st=='pending'?`<div class="row"><button class="btn l" onclick="act('${r.id}','ok')">✔</button><button class="btn r" onclick="act('${r.id}','no')">✕</button></div>`:''}</div>`).join('');
+const save = () => fetch(DB + "/users/" + uid + ".json", {method: 'PUT', body: JSON.stringify(s)});
+
+function admTap() {
+  if (++taps >= 5) { taps = 0; if (prompt("PIN") == PIN) mOn('adm', 1); }
 }
-async function act(id,st){
-  const r=await(await fetch(`${DB}/reqs/${id}.json`)).json();
-  await fetch(`${DB}/reqs/${id}.json`,{method:'PATCH',body:JSON.stringify({st})});
-  if(st=='ok'&&r.type=='DEPOSIT'){
-    const u=await(await fetch(`${DB}/users/${r.uid}.json`)).json();
-    await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({dep:(u.dep||0)+r.amt,bal:(u.bal||0)+r.amt})});
+
+async function loadReqs() {
+  const d = await (await fetch(DB + "/reqs.json")).json() || {};
+  areqs.innerHTML = Object.values(d).reverse().map(r => `<div class="card" style="background:var(--bg)"><b>${r.type} ${r.amt}</b> (${r.uname}-${r.uid})<br>${r.info} [${r.st}]
+  ${r.st == 'pending' ? `<div class="row"><button class="btn l" onclick="act('${r.id}','ok')">✔</button><button class="btn r" onclick="act('${r.id}','no')">✕</button></div>` : ''}</div>`).join('') || "No requests.";
+}
+
+async function act(id, st) {
+  const r = await (await fetch(DB + "/reqs/" + id + ".json")).json();
+  await fetch(DB + "/reqs/" + id + ".json", {method: 'PATCH', body: JSON.stringify({st})});
+  if (st == 'ok' && r.type == 'DEPOSIT') {
+    const u = await (await fetch(DB + "/users/" + r.uid + ".json")).json();
+    await fetch(DB + "/users/" + r.uid + ".json", {method: 'PATCH', body: JSON.stringify({dep: (u.dep || 0) + r.amt, bal: (u.bal || 0) + r.amt})});
   }
   loadReqs(); sync();
 }
-async function admSet(){
-  const u=await(await fetch(`${DB}/users/${auid.value}.json`)).json(); if(!u)return msg("No user");
-  await fetch(`${DB}/users/${auid.value}.json`,{method:'PATCH',body:JSON.stringify({bal:(u.bal||0)+(+abal.value||0),refs:(u.refs||0)+(+aref.value||0)})});
+
+async function admSet() {
+  const u = await (await fetch(DB + "/users/" + auid.value + ".json")).json();
+  if (!u) return msg("No user");
+  await fetch(DB + "/users/" + auid.value + ".json", {method: 'PATCH', body: JSON.stringify({bal: (u.bal || 0) + (+abal.value || 0), refs: (u.refs || 0) + (+aref.value || 0)})});
   msg("Updated!"); sync();
 }
+
 sync();
 </script>
 </body>
