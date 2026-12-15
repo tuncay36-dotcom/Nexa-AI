@@ -1,124 +1,188 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Nexa AI</title>
+<title>NexaAI</title>
 <script src="https://telegram.org"></script>
 <style>
-:root{--bg:#0e1624;--c:#162136;--in:#1d2b45;--l:#a3e635;--b:#3b82f6;--m:#94a3b8}
-*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,sans-serif}
-body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
-.top{text-align:center;padding:6px;font-size:11px;color:var(--m);border-bottom:1px solid #ffffff0d}
-.hdr{display:flex;justify-content:space-between;align-items:center;padding:12px 15px}
-.av{width:40px;height:40px;border-radius:50%;background:#22c55e;display:flex;align-items:center;justify-content:center;font-weight:800}
-.pill{background:#a3e63526;color:var(--l);padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700;cursor:pointer}
-.tab{display:none;padding:0 15px}.tab.on{display:block}
-.cnt{font-family:monospace;font-size:32px;font-weight:800;margin:8px 0}
-.row{display:flex;gap:8px;margin:10px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
-.card{background:var(--c);border-radius:14px;padding:12px;border:1px solid #ffffff0d;margin-bottom:8px}
-.btn{border:none;padding:10px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;flex:1}
-.l{background:var(--l);color:#0f172a}.b{background:var(--b);color:#fff}.d{background:var(--in);color:var(--m)}.r{background:#ef4444;color:#fff}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#111927;display:flex;justify-content:space-around;padding:8px;border-top:1px solid #ffffff14}
-.nb{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--m);padding:5px 10px;border-radius:10px;cursor:pointer}
-.nb.on{background:var(--l);color:#0f172a;font-weight:700}
-.mod{display:none;position:fixed;inset:0;background:#000c;z-index:50;justify-content:center;align-items:center;padding:15px}
-.mod.on{display:flex}input{width:100%;padding:10px;border-radius:8px;background:var(--bg);border:1px solid #334155;color:#fff;margin:6px 0}
-.addr{background:var(--bg);padding:8px;border-radius:8px;font-family:monospace;font-size:11px;color:var(--l);word-break:break-all;margin:6px 0;user-select:text}
-#tst{position:fixed;top:40px;left:50%;transform:translateX(-50%);background:var(--l);color:#0f172a;padding:6px 14px;border-radius:20px;font-weight:700;font-size:12px;display:none;z-index:99}
+:root{--bg:#0d1117;--card:#161b22;--in:#21262d;--gold:#f59e0b;--lime:#a3e635;--blue:#3b82f6;--mut:#8b949e;--bdr:#30363d}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:#f0f6fc;padding:12px;user-select:none}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
+.bal{font-size:21px;font-weight:800;color:var(--gold);margin-top:2px}
+.sub{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px;margin-top:2px}
+.adm-btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;padding:6px 12px;border-radius:20px;font-weight:800;font-size:12px;cursor:pointer;display:none}
+.nav{display:flex;background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:4px;margin-bottom:14px}
+.nb{flex:1;text-align:center;padding:8px 4px;font-size:12px;font-weight:600;color:var(--mut);border-radius:8px;cursor:pointer;transition:.15s}
+.nb.on{background:var(--in);color:#fff}
+.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:14px;margin-bottom:12px}
+.cnt{font-family:monospace;font-size:32px;font-weight:800;margin:10px 0;letter-spacing:-1px}
+.row{display:flex;gap:8px;margin-top:10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.box{background:var(--in);padding:10px;border-radius:10px}
+.btn{border:none;padding:11px;border-radius:10px;font-weight:700;font-size:13px;cursor:pointer;flex:1}
+.btn:active{transform:scale(.98)}
+.b-lime{background:var(--lime);color:#0d1117}.b-blue{background:var(--blue);color:#fff}.b-dark{background:var(--in);color:#c9d1d9;border:1px solid var(--bdr)}.b-red{background:#da3633;color:#fff}
+.addr{background:var(--bg);border:1px solid var(--bdr);padding:10px;border-radius:8px;font-family:monospace;font-size:11px;color:var(--lime);word-break:break-all;margin:8px 0;user-select:text}
+input{width:100%;padding:10px;border-radius:8px;background:var(--bg);border:1px solid var(--bdr);color:#fff;margin:6px 0;font-size:13px}
+.sec-t{font-size:13px;font-weight:700;margin:12px 0 4px;display:flex;align-items:center;gap:6px}
+.empty{font-size:12px;color:var(--mut);padding-bottom:6px;border-bottom:1px solid var(--bdr)}
+.req-item{background:var(--bg);border:1px solid var(--bdr);padding:10px;border-radius:10px;margin:6px 0;font-size:12px}
+#tst{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--lime);color:#000;padding:7px 16px;border-radius:20px;font-weight:700;font-size:12px;display:none;z-index:99}
 </style>
 </head>
 <body>
 <div id="tst"></div>
-<div class="top" id="st">🟡 Connecting...</div>
+
+<!-- HEADER (SurfCoin Style) -->
 <div class="hdr">
-  <div style="display:flex;align-items:center;gap:10px">
-    <div class="av" id="av">NX</div>
-    <div><div style="font-size:11px;color:var(--m)" id="un">...</div><b>₮ <span id="hb">0.0000</span> bUSDT</b></div>
+  <div>
+    <div class="brand" onclick="logoTap()">💎 NexaAI <span id="st" style="font-size:10px;color:var(--mut)">🟡</span></div>
+    <div class="bal"><span id="hb">0.0000</span> bUSDT</div>
+    <div class="sub">🪙 <span id="cv">0</span> Coins • ⚡ <span id="hr">0.0072</span>/h</div>
   </div>
-  <div class="pill" onclick="admTap()">★ Level 1</div>
-</div>
-
-<div id="t-tx" class="tab"><div class="card" id="logs" style="font-size:12px;color:var(--m)">No history.</div></div>
-
-<div id="t-fr" class="tab">
-  <div class="grid">
-    <div class="card"><small style="color:var(--m)">Invites</small><br><b style="color:var(--l)" id="rc">0</b></div>
-    <div class="card"><small style="color:var(--m)">Bonus</small><br><b id="re">+0 Coins</b></div>
-  </div>
-  <div class="addr" id="rbox"></div>
-  <div class="row"><button class="btn d" onclick="cp(rLink)">📋 Copy</button><button class="btn b" onclick="sh()">↗️ Invite</button></div>
-</div>
-
-<div id="t-fm" class="tab on">
-  <small style="color:var(--m)">Speed: <b id="hr" style="color:#fff">0.0072 bUSDT/h</b></small>
-  <div class="cnt"><span id="ci">0</span>.<span style="color:var(--m)" id="cd">000000000</span></div>
-  <div class="row"><button class="btn l" onclick="claim()">💰 Claim</button><button class="btn d" onclick="mOn('dep',1)">⬇️ Deposit</button><button class="btn b" onclick="mOn('wdr',1)">⬆️ Withdraw</button></div>
-  <div class="grid">
-    <div class="card"><small style="color:var(--m)">Coins</small><br><b id="cv">100</b></div>
-    <div class="card"><small style="color:var(--m)">Deposited</small><br><b id="dp">0 / 10 bUSDT</b></div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <button id="admBtn" class="adm-btn" onclick="go('adm',null)">👑 Admin</button>
+    <div style="background:var(--in);padding:5px 8px;border-radius:8px;font-size:11px;font-weight:700" id="uidTag">ID</div>
   </div>
 </div>
 
-<div id="t-gf" class="tab">
-  <div class="card" style="text-align:center" onclick="gift()">
-    <div style="font-size:40px">🎁</div><b>Daily Chest</b><div id="gs" style="font-size:11px;color:var(--l)">Ready</div>
-  </div>
-</div>
-
-<div class="mod" id="dep"><div class="card" style="width:100%;max-width:320px">
-  <b>Deposit USDT (TRC20)</b><div class="addr" onclick="cp(this.innerText)">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div>
-  <input type="number" id="damt" placeholder="Amount (Min 10)"><input id="dtx" placeholder="TxID">
-  <div class="row"><button class="btn d" onclick="mOn('dep',0)">Close</button><button class="btn l" onclick="req('DEPOSIT')">Send</button></div>
-</div></div>
-
-<div class="mod" id="wdr"><div class="card" style="width:100%;max-width:320px">
-  <b>Withdraw USDT</b><div id="wl" style="font-size:11px;color:#f87171">🔒 Min 10 bUSDT deposit required</div>
-  <input id="wadr" placeholder="TRC20 Address"><input type="number" id="wamt" placeholder="Amount">
-  <div class="row"><button class="btn d" onclick="mOn('wdr',0)">Close</button><button class="btn l" onclick="req('WITHDRAW')">Withdraw</button></div>
-</div></div>
-
-<div class="mod" id="adm"><div class="card" style="width:100%;max-width:360px;max-height:80vh;overflow-y:auto">
-  <div style="display:flex;justify-content:space-between"><b>🛡️ Admin</b><button class="btn d" style="flex:0;padding:2px 8px" onclick="mOn('adm',0)">✕</button></div>
-  <input id="auid" placeholder="User ID"><div class="row"><input type="number" id="abal" placeholder="+/- bUSDT"><input type="number" id="aref" placeholder="+/- Ref"></div>
-  <button class="btn b" style="width:100%;margin-bottom:10px" onclick="admSet()">Update User</button>
-  <div id="areqs" style="font-size:11px"></div>
-</div></div>
-
+<!-- TOP NAV -->
 <div class="nav">
-  <div class="nb" onclick="go('tx',this)">🧾History</div>
-  <div class="nb" onclick="go('fr',this)">👥Friends</div>
-  <div class="nb on" onclick="go('fm',this)">⚡Farm</div>
-  <div class="nb" onclick="go('gf',this)">🎁Gifts</div>
+  <div class="nb on" id="n-fm" onclick="go('fm',this)">⚡ Farm</div>
+  <div class="nb" id="n-fr" onclick="go('fr',this)">👥 Referrals</div>
+  <div class="nb" id="n-wl" onclick="go('wl',this)">💳 Wallet</div>
+</div>
+
+<!-- TAB 1: FARM -->
+<div id="t-fm" class="tab on">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut)">
+      <span>Aktif Üretim</span>
+      <span style="color:var(--lime);font-weight:700" id="mult">1.0x Hız</span>
+    </div>
+    <div class="cnt"><span id="ci">0</span>.<span style="color:var(--mut)" id="cd">000000000</span></div>
+    <div class="row">
+      <button class="btn b-lime" onclick="claim()">💰 Topla (Claim)</button>
+      <button class="btn b-dark" onclick="gift()">🎁 Günlük Kutu</button>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="card" style="margin:0"><small style="color:var(--mut)">Yatırılan Bonus</small><div style="font-weight:800;margin-top:4px" id="dp">0.00 / 10 bUSDT</div></div>
+    <div class="card" style="margin:0"><small style="color:var(--mut)">Davet Edilen</small><div style="font-weight:800;color:var(--lime);margin-top:4px" id="rc2">0 Kişi</div></div>
+  </div>
+</div>
+
+<!-- TAB 2: REFERRALS -->
+<div id="t-fr" class="tab">
+  <div class="card">
+    <b>Arkadaşlarını Davet Et</b>
+    <div style="font-size:12px;color:var(--mut);margin-top:4px">Her geçerli davet için <b>+10 Coin</b> ve <b>+0.2x Kalıcı Hız</b> kazanırsın.</div>
+    <div class="grid">
+      <div class="box"><small style="color:var(--mut)">Toplam Davet</small><div style="font-size:18px;font-weight:800;color:var(--lime)" id="rc">0</div></div>
+      <div class="box"><small style="color:var(--mut)">Referans Kazancı</small><div style="font-size:18px;font-weight:800" id="re">+0 Coin</div></div>
+    </div>
+    <div class="addr" id="rbox">Yükleniyor...</div>
+    <div class="row">
+      <button class="btn b-dark" onclick="cp(rLink)">📋 Linki Kopyala</button>
+      <button class="btn b-blue" onclick="sh()">↗️ Davet Et</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: WALLET -->
+<div id="t-wl" class="tab">
+  <div class="card">
+    <b>⬇️ Bakiye Yatır (USDT TRC20)</b>
+    <div class="addr" onclick="cp(this.innerText)">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div>
+    <input type="number" id="damt" placeholder="Miktar (Min. 10 bUSDT)">
+    <input type="text" id="dtx" placeholder="TxID / İşlem Kodu">
+    <button class="btn b-blue" style="width:100%;margin-top:4px" onclick="sendReq('DEPOSIT')">Yatırım Bildirimi Gönder</button>
+  </div>
+
+  <div class="card">
+    <b>⬆️ Çekim Talebi (USDT)</b>
+    <div id="wlock" style="font-size:11px;color:#f87171;margin:4px 0">🔒 Çekim için en az 10 bUSDT yatırım gereklidir</div>
+    <input type="text" id="wadr" placeholder="Alıcı USDT (TRC20) Adresi">
+    <input type="number" id="wamt" placeholder="Çekilecek Miktar">
+    <button class="btn b-lime" style="width:100%;margin-top:4px" onclick="sendReq('WITHDRAW')">Çekim Talebi Oluştur</button>
+  </div>
+</div>
+
+<!-- TAB 4: ADMIN PANEL (SurfCoin Style) -->
+<div id="t-adm" class="tab">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:15px">👑 Yönetim Paneli</b>
+      <button class="btn b-dark" style="flex:0;padding:5px 10px;font-size:11px" onclick="loadAdmin()">🔄 Yenile</button>
+    </div>
+
+    <div class="sec-t" style="color:#fbbf24">💰 Bekleyen Yatırmalar</div>
+    <div id="adm-dep" class="empty">Bekleyen yatırma yok</div>
+
+    <div class="sec-t" style="color:#4ade80">💸 Bekleyen Çekimler</div>
+    <div id="adm-wdr" class="empty">Bekleyen çekim yok</div>
+
+    <div class="sec-t" style="color:#60a5fa">👤 Kullanıcı Düzenle</div>
+    <div class="row" style="margin-top:4px">
+      <input type="text" id="auid" placeholder="Kullanıcı ID" style="margin:0">
+      <input type="number" id="abal" placeholder="+/- bUSDT" style="margin:0">
+      <input type="number" id="aref" placeholder="+/- Ref" style="margin:0">
+    </div>
+    <button class="btn b-blue" style="width:100%;margin-top:8px" onclick="admSet()">Kullanıcıyı Güncelle</button>
+  </div>
 </div>
 
 <script>
 const DB = "https://firebaseio.com";
 const BOT = "NexaAIpulse_bot";
-const APP = "app";
-const PIN = "1234";
+const APP = "app"; // @BotFather /newapp kısa adı
+const ADMIN_ID = "SENIN_TELEGRAM_ID"; // Kendi Telegram ID'ni buraya yaz
+const ADMIN_PIN = "1234";
 
 const tg = window.Telegram && window.Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); }
+
 const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user;
-const uid = String((u && u.id) || localStorage.getItem('id') || Math.floor(100000 + Math.random() * 900000));
-localStorage.setItem('id', uid);
-const uname = (u && u.first_name) || "User";
-const sp = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || new URLSearchParams(location.search).get('startapp') || "";
+const uid = String((u && u.id) || localStorage.getItem('nx_id') || Math.floor(100000 + Math.random() * 900000));
+localStorage.setItem('nx_id', uid);
+const uname = (u && u.first_name) || "Kullanıcı";
+
+// Çift katmanlı referans parametresi yakalama (Telegram WebApp + URL fallback)
+const rawParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param)
+  || new URLSearchParams(location.search).get('tgWebAppStartParam')
+  || new URLSearchParams(location.search).get('startapp')
+  || "";
+
 const rLink = "https://t.me" + BOT + "/" + APP + "?startapp=ref_" + uid;
-
-un.innerText = uname + " (" + uid + ")";
-av.innerText = uname.slice(0, 2).toUpperCase();
 rbox.innerText = rLink;
+uidTag.innerText = uid;
+if (uid === ADMIN_ID) admBtn.style.display = "block";
 
-let s = {name: uname, bal: 0, coins: 100, refs: 0, dep: 0, lc: Date.now(), lg: 0, tx: []}, taps = 0;
-const msg = t => { tst.innerText = t; tst.style.display = 'block'; setTimeout(() => tst.style.display = 'none', 2200); };
-const cp = t => navigator.clipboard.writeText(t).then(() => msg("Copied!"));
-const sh = () => tg ? tg.openTelegramLink("https://t.me" + encodeURIComponent(rLink)) : cp(rLink);
-const mOn = (i, v) => { document.getElementById(i).classList.toggle('on', !!v); if (i == 'adm' && v) loadReqs(); };
-const go = (i, e) => { document.querySelectorAll('.tab,.nb').forEach(x => x.classList.remove('on')); document.getElementById('t-' + i).classList.add('on'); e.classList.add('on'); ui(); };
-const spd = () => 0.0072 * (1 + s.refs * 0.2);
+let s = { name: uname, bal: 0, coins: 0, refs: 0, dep: 0, lc: Date.now(), lg: 0, refBy: "" };
+let taps = 0;
 
+const msg = t => { tst.innerText = t; tst.style.display = 'block'; clearTimeout(window._t); window._t = setTimeout(() => tst.style.display = 'none', 2300); };
+const cp = t => navigator.clipboard.writeText(t).then(() => msg("Kopyalandı!"));
+const sh = () => {
+  const url = "https://t.me" + encodeURIComponent(rLink) + "&text=" + encodeURIComponent("NexaAI ile saniye başı bUSDT kazan!");
+  tg ? tg.openTelegramLink(url) : cp(rLink);
+};
+const spd = () => 0.0072 * (1 + (s.refs || 0) * 0.2);
+
+function go(id, el) {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(x => x.classList.remove('on'));
+  document.getElementById('t-' + id).classList.add('on');
+  if (el) el.classList.add('on');
+  if (id === 'adm') loadAdmin();
+  ui();
+}
+
+// Gerçek zamanlı sayaç
 setInterval(() => {
   const p = (((Date.now() - s.lc) / 3600000) * spd()).toFixed(9).split('.');
   ci.innerText = p[0]; cd.innerText = p[1];
@@ -126,93 +190,160 @@ setInterval(() => {
 
 async function claim() {
   const m = ((Date.now() - s.lc) / 3600000) * spd();
-  if (m < 0.000001) return msg("Wait...");
-  s.bal = +(s.bal + m).toFixed(6); s.lc = Date.now();
-  s.tx.unshift({t: "Claim", a: "+" + m.toFixed(5), s: "OK"});
-  ui(); await save(); msg("Claimed!");
+  if (m < 0.000001) return msg("Henüz birikmedi");
+  s.bal = +(s.bal + m).toFixed(6);
+  s.lc = Date.now();
+  ui(); await save();
+  msg("+" + m.toFixed(5) + " bUSDT toplandı!");
 }
 
 async function gift() {
-  if (Date.now() - s.lg < 86400000) return msg("Wait 24h");
-  s.bal = +(s.bal + 0.02).toFixed(6); s.coins += 25; s.lg = Date.now();
-  s.tx.unshift({t: "Gift", a: "+0.02 bUSDT", s: "OK"});
-  ui(); await save(); msg("+0.02 bUSDT!");
+  if (Date.now() - (s.lg || 0) < 86400000) return msg("Günlük kutu için 24 saat beklemelisin");
+  s.bal = +(s.bal + 0.02).toFixed(6);
+  s.coins = (s.coins || 0) + 25;
+  s.lg = Date.now();
+  ui(); await save();
+  msg("🎁 +0.02 bUSDT ve +25 Coin!");
 }
 
-async function req(type) {
-  const amt = +(type == 'DEPOSIT' ? damt.value : wamt.value);
-  const info = type == 'DEPOSIT' ? dtx.value : wadr.value;
-  if (type == 'DEPOSIT' && amt < 10) return msg("Min 10 bUSDT");
-  if (type == 'WITHDRAW' && (s.dep < 10 || amt <= 0 || amt > s.bal || !info)) return msg("Locked or invalid");
-  if (type == 'WITHDRAW') s.bal = +(s.bal - amt).toFixed(6);
+async function sendReq(type) {
+  const amt = +(type === 'DEPOSIT' ? damt.value : wamt.value);
+  const info = (type === 'DEPOSIT' ? dtx.value : wadr.value).trim();
+  if (type === 'DEPOSIT' && amt < 10) return msg("Minimum yatırım 10 bUSDT");
+  if (type === 'WITHDRAW') {
+    if ((s.dep || 0) < 10) return msg("Önce en az 10 bUSDT yatırım yapmalısın");
+    if (amt <= 0 || amt > s.bal || !info) return msg("Geçersiz miktar veya adres");
+    s.bal = +(s.bal - amt).toFixed(6);
+  }
   const id = "r" + Date.now();
-  await fetch(DB + "/reqs/" + id + ".json", {method: 'PUT', body: JSON.stringify({id, type, uid, uname, amt, info, st: 'pending'})});
-  s.tx.unshift({t: type, a: amt + " bUSDT", s: "PENDING"});
-  ui(); await save(); mOn('dep', 0); mOn('wdr', 0); msg("Sent!");
+  await fetch(DB + "/reqs/" + id + ".json", {
+    method: 'PUT',
+    body: JSON.stringify({ id, type, uid, uname, amt, info: info || "Belirtilmedi", st: 'pending' })
+  });
+  ui(); await save();
+  damt.value = ""; dtx.value = ""; wamt.value = "";
+  msg("Talep yöneticiye iletildi!");
 }
 
 function ui() {
-  hb.innerText = s.bal.toFixed(4); cv.innerText = s.coins; rc.innerText = s.refs; re.innerText = "+" + (s.refs * 10) + " Coins";
-  hr.innerText = spd().toFixed(4) + " bUSDT/h"; dp.innerText = s.dep + "/10 bUSDT";
-  wl.innerText = s.dep >= 10 ? "✅ Unlocked" : "🔒 Min 10 bUSDT deposit required";
-  gs.innerText = Date.now() - s.lg >= 86400000 ? "Ready" : "⏳ Wait 24h";
-  logs.innerHTML = (s.tx || []).map(x => `<div style="display:flex;justify-content:space-between;padding:4px 0"><span>${x.t}</span><b>${x.a} (${x.s})</b></div>`).join('') || "No history.";
+  hb.innerText = (s.bal || 0).toFixed(4);
+  cv.innerText = s.coins || 0;
+  hr.innerText = spd().toFixed(4);
+  mult.innerText = (1 + (s.refs || 0) * 0.2).toFixed(1) + "x Hız";
+  rc.innerText = s.refs || 0;
+  rc2.innerText = (s.refs || 0) + " Kişi";
+  re.innerText = "+" + ((s.refs || 0) * 10) + " Coin";
+  dp.innerText = (s.dep || 0).toFixed(2) + " / 10 bUSDT";
+  wlock.innerText = (s.dep || 0) >= 10 ? "✅ Çekim Kilidi Açık" : "🔒 Çekim için en az 10 bUSDT yatırım gereklidir";
+  wlock.style.color = (s.dep || 0) >= 10 ? "#4ade80" : "#f87171";
 }
 
+// Bulut Senkronizasyonu ve Mükerrer Korumalı Referans Sistemi
 async function sync() {
   try {
     const res = await fetch(DB + "/users/" + uid + ".json");
-    if (!res.ok) throw new Error();
+    if (!res.ok) throw 0;
     const d = await res.json();
-    if (d) { s = {...s, ...d}; if (!s.tx) s.tx = []; }
-    else {
-      if (sp.startsWith("ref_")) {
-        const inv = sp.slice(4);
-        const ir = await fetch(DB + "/users/" + inv + ".json");
-        const idata = await ir.json();
-        if (inv !== uid && idata) {
-          await fetch(DB + "/users/" + inv + ".json", {
+
+    if (d) {
+      s = { ...s, ...d };
+    } else {
+      // İlk kez giriş yapan yeni kullanıcı -> Referans kontrolü
+      const cleanRef = rawParam.replace(/^ref_/, "").trim();
+      if (cleanRef && cleanRef !== uid) {
+        const invRes = await fetch(DB + "/users/" + cleanRef + ".json");
+        const invData = await invRes.json();
+        if (invData) {
+          s.refBy = cleanRef;
+          await fetch(DB + "/users/" + cleanRef + ".json", {
             method: 'PATCH',
-            body: JSON.stringify({refs: (idata.refs || 0) + 1, coins: (idata.coins || 100) + 10})
+            body: JSON.stringify({
+              refs: (Number(invData.refs) || 0) + 1,
+              coins: (Number(invData.coins) || 0) + 10
+            })
           });
         }
       }
       await save();
     }
-    st.innerText = "🟢 Database Connected (" + uid + ")";
+    st.innerText = "🟢";
     ui();
   } catch (e) {
-    st.innerText = "🔴 DB Error (Check Firebase Rules)";
+    st.innerText = "🔴";
   }
 }
 
-const save = () => fetch(DB + "/users/" + uid + ".json", {method: 'PUT', body: JSON.stringify(s)});
+const save = () => fetch(DB + "/users/" + uid + ".json", { method: 'PUT', body: JSON.stringify(s) });
 
-function admTap() {
-  if (++taps >= 5) { taps = 0; if (prompt("PIN") == PIN) mOn('adm', 1); }
+// Admin Erişimi (ID eşleşmesi veya Logoya 5 dokunuş)
+function logoTap() {
+  if (++taps >= 5) {
+    taps = 0;
+    if (uid === ADMIN_ID || prompt("Admin PIN:") === ADMIN_PIN) {
+      admBtn.style.display = "block";
+      go('adm', null);
+    }
+  }
 }
 
-async function loadReqs() {
+async function loadAdmin() {
+  adm-dep.innerText = "Yükleniyor...";
+  adm-wdr.innerText = "Yükleniyor...";
   const d = await (await fetch(DB + "/reqs.json")).json() || {};
-  areqs.innerHTML = Object.values(d).reverse().map(r => `<div class="card" style="background:var(--bg)"><b>${r.type} ${r.amt}</b> (${r.uname}-${r.uid})<br>${r.info} [${r.st}]
-  ${r.st == 'pending' ? `<div class="row"><button class="btn l" onclick="act('${r.id}','ok')">✔</button><button class="btn r" onclick="act('${r.id}','no')">✕</button></div>` : ''}</div>`).join('') || "No requests.";
+  const list = Object.values(d).filter(x => x.st === 'pending').reverse();
+
+  const deps = list.filter(x => x.type === 'DEPOSIT');
+  const wdrs = list.filter(x => x.type === 'WITHDRAW');
+
+  document.getElementById('adm-dep').innerHTML = deps.length ? deps.map(r => renderReq(r)).join('') : "Bekleyen yatırma yok";
+  document.getElementById('adm-wdr').innerHTML = wdrs.length ? wdrs.map(r => renderReq(r)).join('') : "Bekleyen çekim yok";
+}
+
+function renderReq(r) {
+  return `<div class="req-item">
+    <b>${r.amt} bUSDT</b> • ${r.uname} (${r.uid})<br>
+    <span style="color:var(--mut)">Detay: ${r.info}</span>
+    <div class="row" style="margin-top:6px">
+      <button class="btn b-lime" style="padding:6px" onclick="act('${r.id}','ok')">✔ Onayla</button>
+      <button class="btn b-red" style="padding:6px" onclick="act('${r.id}','no')">✕ Reddet</button>
+    </div>
+  </div>`;
 }
 
 async function act(id, st) {
   const r = await (await fetch(DB + "/reqs/" + id + ".json")).json();
-  await fetch(DB + "/reqs/" + id + ".json", {method: 'PATCH', body: JSON.stringify({st})});
-  if (st == 'ok' && r.type == 'DEPOSIT') {
+  if (!r || r.st !== 'pending') return;
+  await fetch(DB + "/reqs/" + id + ".json", { method: 'PATCH', body: JSON.stringify({ st }) });
+
+  if (st === 'ok' && r.type === 'DEPOSIT') {
     const u = await (await fetch(DB + "/users/" + r.uid + ".json")).json();
-    await fetch(DB + "/users/" + r.uid + ".json", {method: 'PATCH', body: JSON.stringify({dep: (u.dep || 0) + r.amt, bal: (u.bal || 0) + r.amt})});
+    if (u) {
+      await fetch(DB + "/users/" + r.uid + ".json", {
+        method: 'PATCH',
+        body: JSON.stringify({ dep: (u.dep || 0) + r.amt, bal: (u.bal || 0) + r.amt })
+      });
+    }
   }
-  loadReqs(); sync();
+  msg(st === 'ok' ? "Onaylandı!" : "Reddedildi!");
+  loadAdmin();
+  if (r.uid === uid) sync();
 }
 
 async function admSet() {
-  const u = await (await fetch(DB + "/users/" + auid.value + ".json")).json();
-  if (!u) return msg("No user");
-  await fetch(DB + "/users/" + auid.value + ".json", {method: 'PATCH', body: JSON.stringify({bal: (u.bal || 0) + (+abal.value || 0), refs: (u.refs || 0) + (+aref.value || 0)})});
-  msg("Updated!"); sync();
+  const target = auid.value.trim();
+  if (!target) return msg("Kullanıcı ID girin");
+  const u = await (await fetch(DB + "/users/" + target + ".json")).json();
+  if (!u) return msg("Kullanıcı bulunamadı");
+
+  await fetch(DB + "/users/" + target + ".json", {
+    method: 'PATCH',
+    body: JSON.stringify({
+      bal: +((u.bal || 0) + (+abal.value || 0)).toFixed(6),
+      refs: Math.max(0, (u.refs || 0) + (+aref.value || 0))
+    })
+  });
+  msg("Kullanıcı güncellendi!");
+  if (target === uid) sync();
 }
 
 sync();
