@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Nexa AI Bonus</title>
 <script src="https://telegram.org"></script>
 <style>
@@ -31,60 +32,124 @@ body{background:var(--bg);color:#fff;padding-bottom:75px;user-select:none}
 <div id="tst"></div>
 <div class="top" id="dbstat">🟡 Connecting to Database...</div>
 <div class="hdr">
-  <div style="display:flex;align-items:center;gap:10px"><div class="av" id="av">NX</div>
-  <div><div style="font-size:12px;color:var(--mut)" id="un">Loading...</div><div style="font-weight:800">₮ <span id="hb">0.00</span> bUSDT</div></div></div>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="av" id="av">NX</div>
+    <div>
+      <div style="font-size:12px;color:var(--mut)" id="un">Loading...</div>
+      <div style="font-weight:800">₮ <span id="hb">0.00</span> bUSDT</div>
+    </div>
+  </div>
   <div class="pill" id="lv">★ Level 1</div>
 </div>
-<div id="t-tx" class="tab"><h3 style="margin-bottom:10px">Transaction History</h3><div id="logs" style="font-size:12px;color:var(--mut)">No transactions yet.</div></div>
-<div id="t-fr" class="tab"><h3 style="margin-bottom:10px">Invite Friends</h3>
+
+<div id="t-tx" class="tab">
+  <h3 style="margin-bottom:10px">Transaction History</h3>
+  <div id="logs" style="font-size:12px;color:var(--mut)">No transactions yet.</div>
+</div>
+
+<div id="t-fr" class="tab">
+  <h3 style="margin-bottom:10px">Invite Friends</h3>
   <div class="grid">
-    <div class="card"><div style="font-size:11px;color:var(--mut)">Total Invites</div><b style="font-size:20px;color:var(--lime)" id="rc">0 Users</b></div>
-    <div class="card"><div style="font-size:11px;color:var(--mut)">Referral Bonus</div><b style="font-size:20px" id="re">+0 Coins</b></div>
+    <div class="card">
+      <div style="font-size:11px;color:var(--mut)">Total Invites</div>
+      <b style="font-size:20px;color:var(--lime)" id="rc">0 Users</b>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;color:var(--mut)">Referral Bonus</div>
+      <b style="font-size:20px" id="re">+0 Coins</b>
+    </div>
   </div>
   <div class="addr" id="rbox">Loading link...</div>
-  <div class="row"><button class="btn dark" onclick="cpRef()">📋 Copy Link</button><button class="btn blue" onclick="shRef()">✈️ Invite</button></div>
-  <div class="card" style="background:#14452f"><b>Referral Reward</b><div style="font-size:12px;margin-top:6px">+10 Coins & +0.2x Bonus Speed per invite</div></div>
+  <div class="row">
+    <button class="btn dark" onclick="cpRef()">📋 Copy Link</button>
+    <button class="btn blue" onclick="shRef()">↗️ Invite</button>
+  </div>
+  <div class="card" style="background:#14452f">
+    <b>Referral Reward</b>
+    <div style="font-size:12px;margin-top:6px">+10 Coins & +0.2x Bonus Speed per invite</div>
+  </div>
 </div>
+
 <div id="t-fm" class="tab on">
   <div style="font-size:12px;color:var(--mut)">Speed: <b id="hr" style="color:#fff">0.00 bUSDT/h</b></div>
-  <div class="cnt">$<span id="ci">0</span>.<span style="color:var(--mut)" id="cd">000000000</span></div>
-  <div class="row"><button class="btn lime" onclick="claim()">📈 Claim</button><button class="btn dark" onclick="msg('Virtual Bonus Sandbox Mode')">❓ How it works?</button></div>
-  <div class="grid">
-    <div class="card"><div style="font-size:11px;color:var(--mut)">Coins</div><b style="font-size:18px" id="cv">100</b></div>
-    <div class="card"><div style="font-size:11px;color:var(--mut)">Bonus Balance</div><b style="font-size:18px">$<span id="uv">0.0000</span></b></div>
+  <div class="cnt"><span id="ci">0</span>.<span style="color:var(--mut)" id="cd">000000000</span></div>
+  <div class="row">
+    <button class="btn lime" onclick="claim()">💰 Claim</button>
+    <button class="btn dark" onclick="msg('Virtual Bonus Sandbox Mode')">❓ How it works?</button>
   </div>
-  <div class="row"><button class="btn blue" onclick="mOn('dep',1)">⬆️ Deposit</button><button class="btn lime" onclick="mOn('wdr',1)">⬇️ Withdraw</button></div>
+  <div class="grid">
+    <div class="card">
+      <div style="font-size:11px;color:var(--mut)">Coins</div>
+      <b style="font-size:18px" id="cv">100</b>
+    </div>
+    <div class="card">
+      <div style="font-size:11px;color:var(--mut)">Bonus Balance</div>
+      <b style="font-size:18px">$<span id="uv">0.0000</span></b>
+    </div>
+  </div>
+  <div class="row">
+    <button class="btn blue" onclick="mOn('dep',1)">⬇️ Deposit</button>
+    <button class="btn lime" onclick="mOn('wdr',1)">⬆️ Withdraw</button>
+  </div>
 </div>
-<div id="t-gf" class="tab"><h3 style="margin-bottom:10px">Daily Bonus Chest</h3>
-  <div class="card" style="text-align:center;width:175px;cursor:pointer" onclick="gift()"><div style="font-size:44px;margin:10px 0">🎁</div><b>Daily Chest</b><div id="gstat" style="font-size:11px;color:var(--lime);margin-top:6px">Ready to Open</div></div>
+
+<div id="t-gf" class="tab">
+  <h3 style="margin-bottom:10px">Daily Bonus Chest</h3>
+  <div class="card" style="text-align:center;width:175px;cursor:pointer" onclick="gift()">
+    <div style="font-size:44px;margin:10px 0">🎁</div>
+    <b>Daily Chest</b>
+    <div id="gstat" style="font-size:11px;color:var(--lime);margin-top:6px">Ready to Open</div>
+  </div>
 </div>
+
 <div id="t-ac" class="tab">
-  <div class="grid">
-    <div class="card"><div style="font-size:11px;color:var(--mut)">bUSDT Balance</div><b id="au">0.00 bUSDT</b></div>
-    <div class="card"><div style="font-size:11px;color:var(--mut)">Deposited Bonus</div><b id="dp">0.00 / 10 bUSDT</b></div>
+  <div class="card">
+    <div style="font-size:11px;color:var(--mut)">bUSDT Balance</div>
+    <b id="au">0.00 bUSDT</b>
   </div>
-  <button class="btn dark" style="width:100%" onclick="rst()">🔄 Reset Local Cache</button>
+  <div class="card">
+    <div style="font-size:11px;color:var(--mut)">Deposited Bonus</div>
+    <b id="dp">0.00 / 10 bUSDT</b>
+  </div>
+  <button class="btn dark" style="width:100%" onclick="rst()">🗑️ Reset Local Cache</button>
 </div>
-<div class="mod" id="dep"><div class="card" style="width:100%;max-width:340px">
-  <b>Bonus Deposit Address (usdt)</b>
-  <div class="addr"><span>TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</span><button class="btn dark" style="flex:0;padding:4px 8px;font-size:11px" onclick="copyText('TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp','Address copied')">Copy</button></div>
-  <input type="number" id="amt" placeholder="Enter amount (Min. 10 bUSDT)">
-  <div class="row"><button class="btn dark" onclick="mOn('dep',0)">Cancel</button><button class="btn lime" onclick="dep()">Confirm</button></div>
-</div></div>
-<div class="mod" id="wdr"><div class="card" style="width:100%;max-width:340px">
-  <b>USDT Withdrawal Request</b>
-  <div id="wlock" style="font-size:11px;color:#f87171;margin-top:4px">🔒 Minimum 10 bUSDT deposit required to unlock</div>
-  <input type="text" id="waddr" placeholder="Recipient USDT Address">
-  <input type="number" id="wamt" placeholder="USDT Amount">
-  <div class="row"><button class="btn dark" onclick="mOn('wdr',0)">Cancel</button><button class="btn lime" onclick="wdr()">Withdraw USDT</button></div>
-</div></div>
+
+<div class="mod" id="dep">
+  <div class="card" style="width:100%;max-width:340px">
+    <b>Bonus Deposit Address (usdt)</b>
+    <div class="addr">
+      <span>TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</span>
+      <button class="btn dark" style="flex:0;padding:4px 8px;font-size:11px" onclick="copyText('TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp','Address copied')">Copy</button>
+    </div>
+    <input type="number" id="amt" placeholder="Enter amount (Min. 10 bUSDT)">
+    <div class="row">
+      <button class="btn dark" onclick="mOn('dep',0)">Cancel</button>
+      <button class="btn lime" onclick="dep()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<div class="mod" id="wdr">
+  <div class="card" style="width:100%;max-width:340px">
+    <b>USDT Withdrawal Request</b>
+    <div id="wlock" style="font-size:11px;color:#f87171;margin-top:4px">🔒 Minimum 10 bUSDT deposit required to unlock</div>
+    <input type="text" id="waddr" placeholder="Recipient USDT Address">
+    <input type="number" id="wamt" placeholder="USDT Amount">
+    <div class="row">
+      <button class="btn dark" onclick="mOn('wdr',0)">Cancel</button>
+      <button class="btn lime" onclick="wdr()">Withdraw USDT</button>
+    </div>
+  </div>
+</div>
+
 <div class="nav">
-  <div class="nb" onclick="go('tx',this)">⇅<span>History</span></div>
+  <div class="nb" onclick="go('tx',this)">🧾<span>History</span></div>
   <div class="nb" onclick="go('fr',this)">👥<span>Friends</span></div>
-  <div class="nb on" onclick="go('fm',this)">₮<span>Farm</span></div>
+  <div class="nb on" onclick="go('fm',this)">⚡<span>Farm</span></div>
   <div class="nb" onclick="go('gf',this)">🎁<span>Gifts</span></div>
   <div class="nb" onclick="go('ac',this)">👤<span>Account</span></div>
 </div>
+
 <script>
 const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com";
 const tg=window.Telegram&&window.Telegram.WebApp?window.Telegram.WebApp:null;
@@ -100,14 +165,15 @@ if(!uid){
   uid=localStorage.getItem('nx_uid')||String(Math.floor(100000+Math.random()*900000));
   localStorage.setItem('nx_uid',uid);
 }
+
 un.innerText=uname+" ("+uid+")";
 av.innerText=uname.slice(0,2).toUpperCase();
 refLink="https://"+"t.me/"+"NexaAIpulse_bot?startapp=ref_"+uid;
 rbox.innerText=refLink;
 
-let raw=JSON.parse(localStorage.getItem('nx_en3'))||{};
+let raw=JSON.parse(localStorage.getItem('nx_en3')||'{}');
 let s={u:Number(raw.u)||0,c:Number(raw.c)||100,a:Number(raw.a)||0,r:Number(raw.r)||0,d:Number(raw.d)||0,g:Number(raw.g)||0,l:Array.isArray(raw.l)?raw.l:[]},lt=performance.now();
-const rate=()=>((s.u*0.000001)+0.000002)*(1+(s.r*0.2));
+const rate=()=>(s.u*0.000001+0.000002)*(1+(s.r*0.2));
 
 function loop(n){
   s.a+=((n-lt)/1000)*rate();lt=n;
@@ -125,20 +191,38 @@ async function syncFromDB(){
     dbstat.innerText="🟢 Database Connected (ID: "+uid+")";
     if(!d){
       let sp=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.start_param)||"";
-      if(!sp){const q=new URLSearchParams(window.location.search);sp=q.get("tgWebAppStartParam")||"";}
+      if(!sp){
+        const q=new URLSearchParams(window.location.search);
+        sp=q.get("tgWebAppStartParam")||q.get("startapp")||"";
+      }
+      if(!sp&&window.location.hash){
+        const h=new URLSearchParams(window.location.hash.substring(1));
+        sp=h.get("tgWebAppStartParam")||h.get("startapp")||"";
+      }
       let refBy=null;
       if(sp.startsWith("ref_")){
         const rid=sp.replace("ref_","");
         if(rid&&rid!==uid){
           refBy=rid;
-          const rr=await fetch(`${DB}/users/${rid}.json`),rd=await rr.json();
+          const rr=await fetch(`${DB}/users/${rid}.json`);
+          const rd=await rr.json();
           if(rd){
-            await fetch(`${DB}/users/${rid}.json`,{method:"PATCH",body:JSON.stringify({refs:(Number(rd.refs)||0)+1,coins:(Number(rd.coins)||100)+10})});
-            await fetch(`${DB}/users/${rid}/invited/${uid}.json`,{method:"PUT",body:JSON.stringify({name:uname,time:Date.now()})});
+            await fetch(`${DB}/users/${rid}.json`,{
+              method:"PATCH",
+              body:JSON.stringify({refs:(Number(rd.refs)||0)+1,coins:(Number(rd.coins)||100)+10})
+            });
+            await fetch(`${DB}/users/${rid}/invited/${uid}.json`,{
+              method:"PUT",
+              body:JSON.stringify({name:uname,time:Date.now()})
+            });
           }
         }
       }
-      await fetch(`${DB}/users/${uid}.json`,{method:"PUT",body:JSON.stringify({name:uname,refs:0,coins:s.c,balance:s.u,deposited:s.d,referredBy:refBy})});
+      await fetch(`${DB}/users/${uid}.json`,{
+        method:"PUT",
+        body:JSON.stringify({name:uname,refs:0,coins:s.c,balance:s.u,deposited:s.d,referredBy:refBy})
+      });
+      sync();
     }else{
       if(d.balance!==undefined&&Number(d.balance)!==s.u){
         const diff=Number(d.balance)-s.u;
@@ -156,9 +240,10 @@ async function syncFromDB(){
 
 async function checkApprovedDeposits(){
   try{
-    const res=await fetch(`${DB}/deposits/${uid}.json?t=${Date.now()}`),deps=await res.json();
+    const res=await fetch(`${DB}/deposits/${uid}.json?t=${Date.now()}`);
+    const deps=await res.json();
     if(!deps)return;
-    for(const [txId,tx] of Object.entries(deps)){
+    for(const[txId,tx]of Object.entries(deps)){
       if(tx.status==="approved"){
         const val=Number(tx.amount)||0;
         s.u+=val;s.d+=val;
@@ -171,17 +256,21 @@ async function checkApprovedDeposits(){
 }
 
 function saveDB(){fetch(`${DB}/users/${uid}.json`,{method:"PATCH",body:JSON.stringify({coins:s.c,balance:s.u,deposited:s.d})}).catch(()=>{})}
+
 function sync(){
-  hb.innerText=s.u.toFixed(2);au.innerText=s.u.toFixed(2)+' bUSDT';uv.innerText=s.u.toFixed(4);cv.innerText=s.c;
+  hb.innerText=s.u.toFixed(2);au.innerText=s.u.toFixed(2)+' bUSDT';
+  uv.innerText=s.u.toFixed(4);cv.innerText=s.c;
   dp.innerText=`${s.d.toFixed(2)} / 10 bUSDT`;rc.innerText=s.r+' Users';re.innerText=`+${s.r*10} Coins`;
-  lv.innerText=`★ Level ${Math.min(10,Math.floor(s.u/50)+1)}`;hr.innerText=(rate()*3600).toFixed(4)+' bUSDT/h';
+  lv.innerText=`★ Level ${Math.min(10,Math.floor(s.u/50)+1)}`;
+  hr.innerText=(rate()*3600).toFixed(4)+' bUSDT/h';
   wlock.innerText=s.d>=10?'🔓 Withdrawal unlocked':'🔒 Minimum 10 bUSDT deposit required to unlock';
   wlock.style.color=s.d>=10?'#a3e635':'#f87171';
   const rem=86400000-(Date.now()-s.g);
-  gstat.innerText=rem>0?`⏳ ${Math.ceil(rem/3600000)}h left`:'✨ Ready to Open';
+  gstat.innerText=rem>0?`⏳ ${Math.ceil(rem/3600000)}h left`:'✅ Ready to Open';
   if(s.l.length)logs.innerHTML=s.l.map(x=>`<div class="card">${x}</div>`).join('');
   localStorage.setItem('nx_en3',JSON.stringify(s));
 }
+
 function copyText(txt,m){const el=document.createElement('textarea');el.value=txt;document.body.appendChild(el);el.select();document.execCommand('copy');document.body.removeChild(el);msg(m)}
 function cpRef(){copyText(refLink,'Referral link copied!')}
 function shRef(){const u="https://"+"t.me/share/url?url="+encodeURIComponent(refLink)+"&text="+encodeURIComponent('Join Nexa AI and start earning!');tg&&tg.openTelegramLink?tg.openTelegramLink(u):cpRef()}
@@ -199,8 +288,8 @@ async function dep(){
   msg('Deposit submitted! Waiting for approval...');
 }
 
-function wdr(){if(s.d<10)return msg('Deposit at least 10 bUSDT to unlock withdrawal!');const v=parseFloat(wamt.value),ad=waddr.value.trim();if(!ad)return msg('Enter recipient address');if(!v||v<=0||v>s.u)return msg('Insufficient balance');s.u-=v;s.l.unshift(`⬇️ -${v} USDT Withdrawal (${ad.slice(0,8)}...)`);wamt.value=waddr.value='';mOn('wdr',0);sync();saveDB();msg(`${v} USDT withdrawal submitted!`)}
-function gift(){const rem=86400000-(Date.now()-s.g);if(rem>0)return msg(`Wait ${Math.ceil(rem/3600000)}h for next daily chest!`);const w=Math.floor(Math.random()*50)+10;s.c+=w;s.g=Date.now();s.l.unshift(`🎁 +${w} Coins from Daily Chest`);sync();saveDB();msg(`You won +${w} Bonus Coins!`)}
+function wdr(){if(s.d<10)return msg('Deposit at least 10 bUSDT to unlock withdrawal');const v=parseFloat(wamt.value),ad=waddr.value.trim();if(!ad)return msg('Enter recipient address');if(!v||v<=0||v>s.u)return msg('Insufficient balance');s.u-=v;s.l.unshift(`💸 -${v} USDT Withdrawal (${ad.slice(0,8)}...)`);wamt.value=waddr.value='';mOn('wdr',0);sync();saveDB();msg(`${v} USDT withdrawal submitted!`)}
+function gift(){const rem=86400000-(Date.now()-s.g);if(rem>0)return msg(`Wait ${Math.ceil(rem/3600000)}h for next daily chest`);const w=Math.floor(Math.random()*50)+10;s.c+=w;s.g=Date.now();s.l.unshift(`🎁 +${w} Coins from Daily Chest`);sync();saveDB();msg(`You won +${w} Bonus Coins!`)}
 function rst(){localStorage.removeItem('nx_en3');s={u:0,c:100,a:0,r:0,d:0,g:0,l:[]};logs.innerHTML='No transactions yet.';sync();saveDB();msg('Local cache cleared')}
 function msg(t){tst.innerText=t;tst.style.display='block';setTimeout(()=>tst.style.display='none',2400)}
 function go(id,el){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+id).classList.add('on');el.classList.add('on')}
