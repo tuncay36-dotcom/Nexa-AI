@@ -10,7 +10,7 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
 body{background:var(--bg);color:#f0f6fc;padding:12px;user-select:none}
 .hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;cursor:pointer}
 .bal{font-size:21px;font-weight:800;color:var(--gold);margin-top:2px}
 .sub{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px;margin-top:2px}
 .adm-btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#000;border:none;padding:6px 12px;border-radius:20px;font-weight:800;font-size:12px;cursor:pointer;display:none}
@@ -37,10 +37,9 @@ input{width:100%;padding:10px;border-radius:8px;background:var(--bg);border:1px 
 <body>
 <div id="tst"></div>
 
-<!-- HEADER (SurfCoin Style) -->
 <div class="hdr">
   <div>
-    <div class="brand" onclick="logoTap()">💎 NexaAI <span id="st" style="font-size:10px;color:var(--mut)">🟡</span></div>
+    <div class="brand" onclick="logoTap()">💎 NexaAI <span id="st" style="font-size:10px">🟡</span></div>
     <div class="bal"><span id="hb">0.0000</span> bUSDT</div>
     <div class="sub">🪙 <span id="cv">0</span> Coins • ⚡ <span id="hr">0.0072</span>/h</div>
   </div>
@@ -50,14 +49,12 @@ input{width:100%;padding:10px;border-radius:8px;background:var(--bg);border:1px 
   </div>
 </div>
 
-<!-- TOP NAV -->
 <div class="nav">
-  <div class="nb on" id="n-fm" onclick="go('fm',this)">⚡ Farm</div>
-  <div class="nb" id="n-fr" onclick="go('fr',this)">👥 Referrals</div>
-  <div class="nb" id="n-wl" onclick="go('wl',this)">💳 Wallet</div>
+  <div class="nb on" onclick="go('fm',this)">⚡ Farm</div>
+  <div class="nb" onclick="go('fr',this)">👥 Referrals</div>
+  <div class="nb" onclick="go('wl',this)">💳 Wallet</div>
 </div>
 
-<!-- TAB 1: FARM -->
 <div id="t-fm" class="tab on">
   <div class="card">
     <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--mut)">
@@ -76,7 +73,6 @@ input{width:100%;padding:10px;border-radius:8px;background:var(--bg);border:1px 
   </div>
 </div>
 
-<!-- TAB 2: REFERRALS -->
 <div id="t-fr" class="tab">
   <div class="card">
     <b>Arkadaşlarını Davet Et</b>
@@ -93,7 +89,6 @@ input{width:100%;padding:10px;border-radius:8px;background:var(--bg);border:1px 
   </div>
 </div>
 
-<!-- TAB 3: WALLET -->
 <div id="t-wl" class="tab">
   <div class="card">
     <b>⬇️ Bakiye Yatır (USDT TRC20)</b>
@@ -112,7 +107,6 @@ input{width:100%;padding:10px;border-radius:8px;background:var(--bg);border:1px 
   </div>
 </div>
 
-<!-- TAB 4: ADMIN PANEL (SurfCoin Style) -->
 <div id="t-adm" class="tab">
   <div class="card">
     <div style="display:flex;justify-content:space-between;align-items:center">
@@ -121,10 +115,10 @@ input{width:100%;padding:10px;border-radius:8px;background:var(--bg);border:1px 
     </div>
 
     <div class="sec-t" style="color:#fbbf24">💰 Bekleyen Yatırmalar</div>
-    <div id="adm-dep" class="empty">Bekleyen yatırma yok</div>
+    <div id="admDep" class="empty">Bekleyen yatırma yok</div>
 
     <div class="sec-t" style="color:#4ade80">💸 Bekleyen Çekimler</div>
-    <div id="adm-wdr" class="empty">Bekleyen çekim yok</div>
+    <div id="admWdr" class="empty">Bekleyen çekim yok</div>
 
     <div class="sec-t" style="color:#60a5fa">👤 Kullanıcı Düzenle</div>
     <div class="row" style="margin-top:4px">
@@ -139,8 +133,8 @@ input{width:100%;padding:10px;border-radius:8px;background:var(--bg);border:1px 
 <script>
 const DB = "https://firebaseio.com";
 const BOT = "NexaAIpulse_bot";
-const APP = "app"; // @BotFather /newapp kısa adı
-const ADMIN_ID = "SENIN_TELEGRAM_ID"; // Kendi Telegram ID'ni buraya yaz
+const APP = "app";
+const ADMIN_ID = "SENIN_TELEGRAM_ID";
 const ADMIN_PIN = "1234";
 
 const tg = window.Telegram && window.Telegram.WebApp;
@@ -151,7 +145,6 @@ const uid = String((u && u.id) || localStorage.getItem('nx_id') || Math.floor(10
 localStorage.setItem('nx_id', uid);
 const uname = (u && u.first_name) || "Kullanıcı";
 
-// Çift katmanlı referans parametresi yakalama (Telegram WebApp + URL fallback)
 const rawParam = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param)
   || new URLSearchParams(location.search).get('tgWebAppStartParam')
   || new URLSearchParams(location.search).get('startapp')
@@ -182,7 +175,6 @@ function go(id, el) {
   ui();
 }
 
-// Gerçek zamanlı sayaç
 setInterval(() => {
   const p = (((Date.now() - s.lc) / 3600000) * spd()).toFixed(9).split('.');
   ci.innerText = p[0]; cd.innerText = p[1];
@@ -238,7 +230,6 @@ function ui() {
   wlock.style.color = (s.dep || 0) >= 10 ? "#4ade80" : "#f87171";
 }
 
-// Bulut Senkronizasyonu ve Mükerrer Korumalı Referans Sistemi
 async function sync() {
   try {
     const res = await fetch(DB + "/users/" + uid + ".json");
@@ -248,7 +239,6 @@ async function sync() {
     if (d) {
       s = { ...s, ...d };
     } else {
-      // İlk kez giriş yapan yeni kullanıcı -> Referans kontrolü
       const cleanRef = rawParam.replace(/^ref_/, "").trim();
       if (cleanRef && cleanRef !== uid) {
         const invRes = await fetch(DB + "/users/" + cleanRef + ".json");
@@ -275,7 +265,6 @@ async function sync() {
 
 const save = () => fetch(DB + "/users/" + uid + ".json", { method: 'PUT', body: JSON.stringify(s) });
 
-// Admin Erişimi (ID eşleşmesi veya Logoya 5 dokunuş)
 function logoTap() {
   if (++taps >= 5) {
     taps = 0;
@@ -287,16 +276,16 @@ function logoTap() {
 }
 
 async function loadAdmin() {
-  adm-dep.innerText = "Yükleniyor...";
-  adm-wdr.innerText = "Yükleniyor...";
+  admDep.innerText = "Yükleniyor...";
+  admWdr.innerText = "Yükleniyor...";
   const d = await (await fetch(DB + "/reqs.json")).json() || {};
   const list = Object.values(d).filter(x => x.st === 'pending').reverse();
 
   const deps = list.filter(x => x.type === 'DEPOSIT');
   const wdrs = list.filter(x => x.type === 'WITHDRAW');
 
-  document.getElementById('adm-dep').innerHTML = deps.length ? deps.map(r => renderReq(r)).join('') : "Bekleyen yatırma yok";
-  document.getElementById('adm-wdr').innerHTML = wdrs.length ? wdrs.map(r => renderReq(r)).join('') : "Bekleyen çekim yok";
+  admDep.innerHTML = deps.length ? deps.map(r => renderReq(r)).join('') : "Bekleyen yatırma yok";
+  admWdr.innerHTML = wdrs.length ? wdrs.map(r => renderReq(r)).join('') : "Bekleyen çekim yok";
 }
 
 function renderReq(r) {
