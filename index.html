@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>NexaAI</title>
-<script>document.write('<scr'+'ipt src="https://telegram.org'+'/js/telegram-web-app.js"></scr'+'ipt>');</script>
+<script src="https://telegram.org"></script>
 <style>
 :root{--bg:#0b1120;--c:#151f32;--in:#1e293b;--l:#a3e635;--b:#3b82f6;--m:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
@@ -14,10 +14,10 @@ body{background:var(--bg);color:#fff;padding:14px 14px 80px;user-select:none;fon
 .tab{display:none}.tab.on{display:block}
 .card{background:var(--c);border-radius:16px;padding:15px;margin-bottom:12px}
 .big{font-family:monospace;font-size:38px;font-weight:900;margin:10px 0}
-.btn{border:none;padding:13px;border-radius:12px;font-weight:800;font-size:15px;flex:1}
+.btn{border:none;padding:13px;border-radius:12px;font-weight:800;font-size:15px;flex:1;cursor:pointer}
 .bl{background:var(--l);color:#000}.bb{background:var(--b);color:#fff}.bd{background:var(--in);color:#fff}.br{background:#ef4444;color:#fff}
 .nav{position:fixed;bottom:0;left:0;right:0;background:#0f172a;display:flex;justify-content:space-around;padding:10px;border-top:1px solid #ffffff15}
-.nb{font-size:14px;color:var(--m);padding:8px 14px;border-radius:12px;font-weight:700}
+.nb{font-size:14px;color:var(--m);padding:8px 14px;border-radius:12px;font-weight:700;cursor:pointer}
 .nb.on{background:var(--l);color:#000}
 .adr{background:var(--bg);padding:10px;border-radius:9px;font-family:monospace;font-size:13px;color:var(--l);word-break:break-all;margin:8px 0}
 input{width:100%;padding:12px;border-radius:9px;background:var(--bg);border:1px solid #334155;color:#fff;margin:6px 0;font-size:15px}
@@ -86,45 +86,189 @@ input{width:100%;padding:12px;border-radius:9px;background:var(--bg);border:1px 
 </div>
 
 <script>
-const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com",BOT="NexaAIpulse_bot",APP="app";
-let t=0,s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0};
-setInterval(()=>{pop.innerHTML=`✅ <b>${Math.floor(10+Math.random()*89)}***${Math.floor(10+Math.random()*89)}</b> withdrew <b>$${Math.floor(10+Math.random()*45)} USDT</b>`;pop.style.display='block';setTimeout(()=>pop.style.display='none',3e3)},9e3);
+const DB="https://firebaseio.com",BOT="NexaAIpulse_bot",APP="app";
+let t=0,s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,refBy:""};
+
+setInterval(()=>{
+  pop.innerHTML=`✅ <b>${Math.floor(10+Math.random()*89)}***${Math.floor(10+Math.random()*89)}</b> withdrew <b>$${Math.floor(10+Math.random()*45)} USDT</b>`;
+  pop.style.display='block';
+  setTimeout(()=>pop.style.display='none',3e3);
+},9e3);
+
 window.openCalc=()=>{calcMod.classList.add('on');cin.value=Math.max(10,s.bal.toFixed(2));runCalc()};
 window.runCalc=()=>{
   let b=+cin.value||0,start=b,html="",d30=0;
   for(let i=1;i<=30;i++){let d=b*0.04;b+=d;if(i==30)d30=d;html+=`<div class="bar" style="height:${Math.min(100,15+i*2.8)}%" onclick="binfo.innerText='Day ${i}: +$${d.toFixed(2)}, balance $${b.toFixed(2)}'"></div>`}
   c30.innerText="$"+b.toFixed(2);cpr.innerText="$"+(b-start).toFixed(2);cd30.innerText="$"+d30.toFixed(2);bars.innerHTML=html;
 };
+
+function getRefParam(tg) {
+  let raw = tg?.initDataUnsafe?.start_param || "";
+  if (!raw && tg?.initData) {
+    try {
+      const params = new URLSearchParams(tg.initData);
+      raw = params.get("start_param") || "";
+    } catch (e) {}
+  }
+  if (!raw) {
+    const urlParams = new URLSearchParams(window.location.search);
+    raw = urlParams.get("tgWebAppStartParam") || urlParams.get("startapp") || "";
+  }
+  return raw.replace(/^ref_/i, "").trim();
+}
+
 window.onload=async()=>{
-  const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
-  const u=tg?.initDataUnsafe?.user,uid=String(u?.id||localStorage.getItem('id')||Math.floor(1e5+Math.random()*9e5));
-  localStorage.setItem('id',uid);un.innerText=(u?.first_name||"Member")+" • "+uid;
-  window.rl="https://"+"t.me/"+BOT+"/"+APP+"?startapp=ref_"+uid;rb.innerText=rl;
-  const sp=(tg?.initDataUnsafe?.start_param||new URLSearchParams(location.search).get('startapp')||"").replace(/^ref_/,"");
-  window.cp=x=>navigator.clipboard.writeText(x).then(()=>alert("Copied"));
-  window.sh=()=>tg?tg.openTelegramLink("https://"+"t.me/share/url?url="+encodeURIComponent(rl)):cp(rl);
-  window.go=(i,e)=>{document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+i).classList.add('on');if(e)e.classList.add('on');if(i=='ad')ldA()};
+  const tg=window.Telegram?.WebApp;
+  if(tg){tg.ready();tg.expand();}
+
+  const u=tg?.initDataUnsafe?.user;
+  const uid=String(u?.id || localStorage.getItem('id') || Math.floor(1e5+Math.random()*9e5));
+  localStorage.setItem('id',uid);
+  un.innerText=(u?.first_name||"Member")+" • "+uid;
+
+  window.rl=`https://t.me{BOT}/${APP}?startapp=ref_${uid}`;
+  rb.innerText=rl;
+
+  const sp=getRefParam(tg);
+
+  window.cp=x=>{
+    if(navigator.clipboard){navigator.clipboard.writeText(x).then(()=>alert("Copied!"));}
+    else{const el=document.createElement('textarea');el.value=x;document.body.appendChild(el);el.select();document.execCommand('copy');document.body.removeChild(el);alert("Copied!");}
+  };
+
+  window.sh=()=>{
+    const shareText="Join NexaAI and start mining USDT!";
+    const shareUrl=`https://t.me{encodeURIComponent(rl)}&text=${encodeURIComponent(shareText)}`;
+    if(tg && tg.openTelegramLink){tg.openTelegramLink(shareUrl);}
+    else{window.open(shareUrl,'_blank');}
+  };
+
+  window.go=(i,e)=>{
+    document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('on'));
+    document.getElementById('t-'+i).classList.add('on');
+    if(e)e.classList.add('on');
+    if(i=='ad')ldA();
+    if(i=='fr')refreshUser();
+  };
+
   const spd=()=>0.0144*(1+(s.refs||0)*0.2);
-  setInterval(()=>{const p=(((Date.now()-s.lc)/36e5)*spd()).toFixed(9).split('.');ci.innerText=p[0];cd.innerText=p[1]},80);
-  const sv=()=>fetch(DB+"/users/"+uid+".json",{method:'PUT',body:JSON.stringify(s)});
-  const ui=()=>{hb.innerText=s.bal.toFixed(4);uv.innerText=s.bal.toFixed(2);cv.innerText=s.coins;hr.innerText="$"+spd().toFixed(4)+"/hr";ml.innerText=(2+s.refs*0.4).toFixed(1)+"x";rc.innerText=s.refs+" Invites";dp.innerText=s.dep;lv.innerText="★ Level "+(1+Math.floor((s.refs+s.dep)/2))};
-  window.clm=async()=>{const m=((Date.now()-s.lc)/36e5)*spd();if(m<1e-6)return;s.bal=+(s.bal+m).toFixed(6);s.lc=Date.now();ui();await sv()};
-  window.gft=async()=>{if(Date.now()-s.lg<864e5)return alert("Wait 24h");s.bal=+(s.bal+0.05).toFixed(6);s.coins+=25;s.lg=Date.now();ui();await sv();alert("+$0.05 USDT!")};
+  setInterval(()=>{
+    const p=(((Date.now()-s.lc)/36e5)*spd()).toFixed(9).split('.');
+    ci.innerText=p[0];cd.innerText=p[1];
+  },80);
+
+  // Sadece kullanicinin kendi degistirdigi alanlari gunceller (refs ve coins ezilmez!)
+  const sv=()=>fetch(`${DB}/users/${uid}.json`,{
+    method:'PATCH',
+    body:JSON.stringify({bal:s.bal,coins:s.coins,dep:s.dep,lc:s.lc,lg:s.lg})
+  });
+
+  // Ilk kayitta tum objeyi olusturur
+  const initUser=()=>fetch(`${DB}/users/${uid}.json`,{
+    method:'PUT',
+    body:JSON.stringify(s)
+  });
+
+  const ui=()=>{
+    hb.innerText=(s.bal||0).toFixed(4);
+    uv.innerText=(s.bal||0).toFixed(2);
+    cv.innerText=s.coins||0;
+    hr.innerText="$"+spd().toFixed(4)+"/hr";
+    ml.innerText=(2+(s.refs||0)*0.4).toFixed(1)+"x";
+    rc.innerText=(s.refs||0)+" Invites";
+    dp.innerText=s.dep||0;
+    lv.innerText="★ Level "+(1+Math.floor(((s.refs||0)+(s.dep||0))/2));
+  };
+
+  // Friends sekmesine basildiginda guncel davet sayisini veritabanindan ceker
+  window.refreshUser=async()=>{
+    try{
+      const r=await fetch(`${DB}/users/${uid}.json`);
+      const d=await r.json();
+      if(d){s.refs=d.refs||0;s.coins=Math.max(s.coins,d.coins||0);s.dep=d.dep||0;ui();}
+    }catch(e){}
+  };
+
+  window.clm=async()=>{
+    const m=((Date.now()-s.lc)/36e5)*spd();
+    if(m<1e-6)return;
+    s.bal=+(s.bal+m).toFixed(6);
+    s.lc=Date.now();
+    ui();
+    await sv();
+  };
+
+  window.gft=async()=>{
+    if(Date.now()-s.lg<864e5)return alert("Wait 24h");
+    s.bal=+(s.bal+0.05).toFixed(6);
+    s.coins+=25;
+    s.lg=Date.now();
+    ui();
+    await sv();
+    alert("+$0.05 USDT!");
+  };
+
   window.rq=async(tp)=>{
     const amt=+(tp=='DEPOSIT'?da.value:wm.value),inf=tp=='DEPOSIT'?'Deposit':wa.value;
     if(tp=='DEPOSIT'&&amt<10)return alert("Min 10");
     if(tp=='WITHDRAW'&&(s.dep<10||amt<=0||amt>s.bal||!inf))return alert("Min 10 deposit required");
     if(tp=='WITHDRAW')s.bal=+(s.bal-amt).toFixed(6);
-    const id="r"+Date.now();await fetch(DB+"/reqs/"+id+".json",{method:'PUT',body:JSON.stringify({id,tp,uid,amt,inf,st:'p'})});ui();await sv();alert("Submitted");
+    const id="r"+Date.now();
+    await fetch(`${DB}/reqs/${id}.json`,{method:'PUT',body:JSON.stringify({id,tp,uid,amt,inf,st:'p'})});
+    ui();await sv();alert("Submitted");
   };
-  window.ldA=async()=>{const d=await(await fetch(DB+"/reqs.json")).json()||{};al.innerHTML=Object.values(d).filter(x=>x.st=='p').map(r=>`<div class="card">${r.tp} $${r.amt} (${r.uid})<div class="row"><button class="btn bl" onclick="ac('${r.id}','o')">✔</button><button class="btn br" onclick="ac('${r.id}','n')">✕</button></div></div>`).join('')||"No requests"};
-  window.ac=async(id,st)=>{const r=await(await fetch(DB+"/reqs/"+id+".json")).json();await fetch(DB+"/reqs/"+id+".json",{method:'PATCH',body:JSON.stringify({st})});if(st=='o'&&r.tp=='DEPOSIT'){const u=await(await fetch(DB+"/users/"+r.uid+".json")).json();await fetch(DB+"/users/"+r.uid+".json",{method:'PATCH',body:JSON.stringify({dep:(u.dep||0)+r.amt,bal:(u.bal||0)+r.amt})})}ldA()};
-  window.stU=async()=>{const u=await(await fetch(DB+"/users/"+au.value+".json")).json();if(!u)return alert("Not found");await fetch(DB+"/users/"+au.value+".json",{method:'PATCH',body:JSON.stringify({bal:(u.bal||0)+(+ab2.value||0),refs:(u.refs||0)+(+ar.value||0)})});alert("Done")};
+
+  window.ldA=async()=>{
+    const d=await(await fetch(`${DB}/reqs.json`)).json()||{};
+    al.innerHTML=Object.values(d).filter(x=>x.st=='p').map(r=>`<div class="card">${r.tp} $${r.amt} (${r.uid})<div class="row"><button class="btn bl" onclick="ac('${r.id}','o')">✔</button><button class="btn br" onclick="ac('${r.id}','n')">✕</button></div></div>`).join('')||"No requests";
+  };
+
+  window.ac=async(id,st)=>{
+    const r=await(await fetch(`${DB}/reqs/${id}.json`)).json();
+    await fetch(`${DB}/reqs/${id}.json`,{method:'PATCH',body:JSON.stringify({st})});
+    if(st=='o'&&r.tp=='DEPOSIT'){
+      const u=await(await fetch(`${DB}/users/${r.uid}.json`)).json();
+      await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({dep:(u.dep||0)+r.amt,bal:(u.bal||0)+r.amt})});
+    }
+    ldA();
+  };
+
+  window.stU=async()=>{
+    const u=await(await fetch(`${DB}/users/${au.value}.json`)).json();
+    if(!u)return alert("Not found");
+    await fetch(`${DB}/users/${au.value}.json`,{method:'PATCH',body:JSON.stringify({bal:(u.bal||0)+(+ab2.value||0),refs:(u.refs||0)+(+ar.value||0)})});
+    alert("Done");
+  };
+
   try{
-    const r=await fetch(DB+"/users/"+uid+".json");if(!r.ok)throw 0;const d=await r.json();
-    if(d)s={...s,...d};else{if(sp&&sp!==uid){const ir=await(await fetch(DB+"/users/"+sp+".json")).json();if(ir)await fetch(DB+"/users/"+sp+".json",{method:'PATCH',body:JSON.stringify({refs:(ir.refs||0)+1,coins:(ir.coins||0)+10})})}await sv()}
-    st.innerText="🟢";ui();
-  }catch(e){st.innerText="🔴"}
+    const r=await fetch(`${DB}/users/${uid}.json`);
+    if(!r.ok)throw 0;
+    const d=await r.json();
+
+    if(d){
+      s={...s,...d};
+    } else {
+      if(sp && sp!==uid){
+        s.refBy=sp;
+        const irRes=await fetch(`${DB}/users/${sp}.json`);
+        const ir=await irRes.json();
+        if(ir){
+          await fetch(`${DB}/users/${sp}.json`,{
+            method:'PATCH',
+            body:JSON.stringify({
+              refs:(ir.refs||0)+1,
+              coins:(ir.coins||0)+10
+            })
+          });
+        }
+      }
+      await initUser();
+    }
+    st.innerText="🟢";
+    ui();
+  }catch(e){
+    st.innerText="🔴";
+  }
 };
 </script>
 </body>
