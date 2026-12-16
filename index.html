@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>NexaAI</title>
-<script>document.write('<scr'+'ipt src="https://telegram.org'+'/js/telegram-web-app.js"></scr'+'ipt>');</script>
+<script src="https://telegram.org"></script>
 <style>
 :root{--bg:#0b1120;--c:#151f32;--in:#1e293b;--l:#a3e635;--b:#3b82f6;--m:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
@@ -114,7 +114,7 @@ input{width:100%;padding:12px;border-radius:9px;background:var(--bg);border:1px 
 </div>
 
 <script>
-const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com",BOT="NexaAIpulse_bot",APP="app";
+const DB="https://firebaseio.com",BOT="NexaAIpulse_bot",APP="app";
 const ADMIN_USER="tuncay3615";
 let s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,la:Date.now(),refBy:""};
 
@@ -141,9 +141,13 @@ function getRefParam(tg) {
   }
   if (!raw) {
     const urlParams = new URLSearchParams(window.location.search);
-    raw = urlParams.get("tgWebAppStartParam") || urlParams.get("startapp") || "";
+    raw = urlParams.get("tgWebAppStartParam") || urlParams.get("startapp") || urlParams.get("ref") || "";
   }
-  return raw.replace(/^ref_/i, "").trim();
+  if (!raw && window.location.hash) {
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    raw = hashParams.get("tgWebAppStartParam") || hashParams.get("startapp") || "";
+  }
+  return String(raw).replace(/^ref_/i, "").trim();
 }
 
 window.onload=async()=>{
@@ -162,7 +166,7 @@ window.onload=async()=>{
     lv.onclick = () => go('ad');
   }
 
-  window.rl="https://"+"t.me/"+BOT+"/"+APP+"?startapp=ref_"+uid;
+  window.rl=`https://t.me{BOT}/${APP}?startapp=ref_${uid}`;
   rb.innerText=rl;
 
   const sp=getRefParam(tg);
@@ -174,7 +178,7 @@ window.onload=async()=>{
 
   window.sh=()=>{
     const shareText="Join NexaAI and start mining USDT!";
-    const shareUrl="https://"+"t.me/share/url?url="+encodeURIComponent(rl)+"&text="+encodeURIComponent(shareText);
+    const shareUrl=`https://t.me{encodeURIComponent(rl)}&text=${encodeURIComponent(shareText)}`;
     if(tg && tg.openTelegramLink){tg.openTelegramLink(shareUrl);}
     else{window.open(shareUrl,'_blank');}
   };
@@ -193,17 +197,17 @@ window.onload=async()=>{
     ci.innerText=p[0];cd.innerText=p[1];
   },80);
 
-  const ping=()=>fetch(DB+"/users/"+uid+".json",{
+  const ping=()=>fetch(`${DB}/users/${uid}.json`,{
     method:'PATCH',
     body:JSON.stringify({la:Date.now()})
   }).catch(()=>{});
 
-  const sv=()=>fetch(DB+"/users/"+uid+".json",{
+  const sv=()=>fetch(`${DB}/users/${uid}.json`,{
     method:'PATCH',
-    body:JSON.stringify({bal:s.bal,coins:s.coins,dep:s.dep,lc:s.lc,lg:s.lg,la:Date.now()})
+    body:JSON.stringify({bal:s.bal,coins:s.coins,dep:s.dep,lc:s.lc,lg:s.lg,la:Date.now(),refBy:s.refBy||""})
   });
 
-  const initUser=()=>fetch(DB+"/users/"+uid+".json",{
+  const initUser=()=>fetch(`${DB}/users/${uid}.json`,{
     method:'PUT',
     body:JSON.stringify(s)
   });
@@ -221,15 +225,51 @@ window.onload=async()=>{
     }
   };
 
+  async function processReferral(inviterId) {
+    if (!inviterId || inviterId === uid) return false;
+    try {
+      const irRes = await fetch(`${DB}/users/${inviterId}.json`);
+      const ir = await irRes.json();
+      if (!ir) return false;
+
+      s.refBy = inviterId;
+      await fetch(`${DB}/users/${inviterId}.json`, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          refs: (ir.refs || 0) + 1,
+          coins: (ir.coins || 0) + 10
+        })
+      });
+
+      if (ir.refBy && ir.refBy !== uid && ir.refBy !== inviterId) {
+        const upRes = await fetch(`${DB}/users/${ir.refBy}.json`);
+        const up = await upRes.json();
+        if (up) {
+          await fetch(`${DB}/users/${ir.refBy}.json`, {
+            method: 'PATCH',
+            body: JSON.stringify({
+              refs: (up.refs || 0) + 1,
+              coins: (up.coins || 0) + 5
+            })
+          });
+        }
+      }
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   window.refreshUser=async()=>{
     try{
-      const r=await fetch(DB+"/users/"+uid+".json");
+      const r=await fetch(`${DB}/users/${uid}.json`);
       const d=await r.json();
       if(d){
         s.bal=d.bal||0;
         s.refs=d.refs||0;
         s.coins=d.coins||0;
         s.dep=d.dep||0;
+        if(d.refBy) s.refBy=d.refBy;
         ui();
       }
     }catch(e){}
@@ -263,14 +303,14 @@ window.onload=async()=>{
     if(tp=='WITHDRAW'&&(s.dep<10||amt<=0||amt>s.bal||!inf))return alert("Min 10 deposit required or insufficient balance");
     if(tp=='WITHDRAW')s.bal=+(s.bal-amt).toFixed(6);
     const id="r"+Date.now();
-    await fetch(DB+"/reqs/"+id+".json",{method:'PUT',body:JSON.stringify({id,tp,uid,amt,inf,st:'p'})});
+    await fetch(`${DB}/reqs/${id}.json`,{method:'PUT',body:JSON.stringify({id,tp,uid,amt,inf,st:'p'})});
     ui();await sv();alert("Submitted");
   };
 
   window.ldA=async()=>{
     const [reqRes, usrRes] = await Promise.all([
-      fetch(DB+"/reqs.json"),
-      fetch(DB+"/users.json")
+      fetch(`${DB}/reqs.json`),
+      fetch(`${DB}/users.json`)
     ]);
     const d = await reqRes.json() || {};
     const users = await usrRes.json() || {};
@@ -310,7 +350,7 @@ window.onload=async()=>{
   };
 
   window.syncRefs=async()=>{
-    const users = await (await fetch(DB+"/users.json")).json() || {};
+    const users = await (await fetch(`${DB}/users.json`)).json() || {};
     const counts = {};
     Object.entries(users).forEach(([id, v]) => {
       const l1 = String(v.refBy || "").trim();
@@ -339,20 +379,20 @@ window.onload=async()=>{
   };
 
   window.ac=async(id,st)=>{
-    const r=await(await fetch(DB+"/reqs/"+id+".json")).json();
-    await fetch(DB+"/reqs/"+id+".json",{method:'PATCH',body:JSON.stringify({st})});
+    const r=await(await fetch(`${DB}/reqs/${id}.json`)).json();
+    await fetch(`${DB}/reqs/${id}.json`,{method:'PATCH',body:JSON.stringify({st})});
     if(st=='o'&&r.tp=='DEPOSIT'){
-      const u=await(await fetch(DB+"/users/"+r.uid+".json")).json();
-      await fetch(DB+"/users/"+r.uid+".json",{method:'PATCH',body:JSON.stringify({dep:(u.dep||0)+r.amt,bal:(u.bal||0)+r.amt})});
+      const u=await(await fetch(`${DB}/users/${r.uid}.json`)).json();
+      await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({dep:(u.dep||0)+r.amt,bal:(u.bal||0)+r.amt})});
     }else if(st=='n'&&r.tp=='WITHDRAW'){
-      const u=await(await fetch(DB+"/users/"+r.uid+".json")).json();
-      await fetch(DB+"/users/"+r.uid+".json",{method:'PATCH',body:JSON.stringify({bal:+((u.bal||0)+r.amt).toFixed(6)})});
+      const u=await(await fetch(`${DB}/users/${r.uid}.json`)).json();
+      await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({bal:+((u.bal||0)+r.amt).toFixed(6)})});
     }
     ldA();
   };
 
   window.stU=async()=>{
-    const u=await(await fetch(DB+"/users/"+au.value+".json")).json();
+    const u=await(await fetch(`${DB}/users/${au.value}.json`)).json();
     if(!u)return alert("Not found");
     await fetch(`${DB}/users/${au.value}.json`,{method:'PATCH',body:JSON.stringify({bal:(u.bal||0)+(+ab2.value||0),refs:(u.refs||0)+(+ar.value||0)})});
     alert("Done");
@@ -360,42 +400,24 @@ window.onload=async()=>{
   };
 
   try{
-    const r=await fetch(DB+"/users/"+uid+".json");
+    const r=await fetch(`${DB}/users/${uid}.json`);
     if(!r.ok)throw 0;
     const d=await r.json();
 
     if(d){
       s={...s,...d};
-      ping();
+      if(!s.refBy && sp && sp!==uid){
+        const linked = await processReferral(sp);
+        if(linked) await sv();
+        else ping();
+      } else {
+        ping();
+      }
     } else {
       s.lc=Date.now();
       s.la=Date.now();
       if(sp && sp!==uid){
-        s.refBy=sp;
-        const irRes=await fetch(DB+"/users/"+sp+".json");
-        const ir=await irRes.json();
-        if(ir){
-          await fetch(DB+"/users/"+sp+".json",{
-            method:'PATCH',
-            body:JSON.stringify({
-              refs:(ir.refs||0)+1,
-              coins:(ir.coins||0)+10
-            })
-          });
-          if(ir.refBy && ir.refBy!==uid && ir.refBy!==sp){
-            const upRes=await fetch(DB+"/users/"+ir.refBy+".json");
-            const up=await upRes.json();
-            if(up){
-              await fetch(DB+"/users/"+ir.refBy+".json",{
-                method:'PATCH',
-                body:JSON.stringify({
-                  refs:(up.refs||0)+1,
-                  coins:(up.coins||0)+5
-                })
-              });
-            }
-          }
-        }
+        await processReferral(sp);
       }
       await initUser();
     }
