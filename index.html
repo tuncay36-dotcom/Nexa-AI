@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>NexaAI</title>
-<script src="https://telegram.org"></script>
+<script>document.write('<scr'+'ipt src="https://telegram.org'+'/js/telegram-web-app.js"></scr'+'ipt>');</script>
 <style>
 :root{--bg:#0b1120;--c:#151f32;--in:#1e293b;--l:#a3e635;--b:#3b82f6;--m:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
@@ -86,7 +86,7 @@ input{width:100%;padding:12px;border-radius:9px;background:var(--bg);border:1px 
 </div>
 
 <script>
-const DB="https://firebaseio.com",BOT="NexaAIpulse_bot",APP="app";
+const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com",BOT="NexaAIpulse_bot",APP="app";
 let t=0,s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,refBy:""};
 
 setInterval(()=>{
@@ -126,7 +126,7 @@ window.onload=async()=>{
   localStorage.setItem('id',uid);
   un.innerText=(u?.first_name||"Member")+" • "+uid;
 
-  window.rl=`https://t.me{BOT}/${APP}?startapp=ref_${uid}`;
+  window.rl="https://"+"t.me/"+BOT+"/"+APP+"?startapp=ref_"+uid;
   rb.innerText=rl;
 
   const sp=getRefParam(tg);
@@ -138,7 +138,7 @@ window.onload=async()=>{
 
   window.sh=()=>{
     const shareText="Join NexaAI and start mining USDT!";
-    const shareUrl=`https://t.me{encodeURIComponent(rl)}&text=${encodeURIComponent(shareText)}`;
+    const shareUrl="https://"+"t.me/share/url?url="+encodeURIComponent(rl)+"&text="+encodeURIComponent(shareText);
     if(tg && tg.openTelegramLink){tg.openTelegramLink(shareUrl);}
     else{window.open(shareUrl,'_blank');}
   };
@@ -157,14 +157,12 @@ window.onload=async()=>{
     ci.innerText=p[0];cd.innerText=p[1];
   },80);
 
-  // Sadece kullanicinin kendi degistirdigi alanlari gunceller (refs ve coins ezilmez!)
-  const sv=()=>fetch(`${DB}/users/${uid}.json`,{
+  const sv=()=>fetch(DB+"/users/"+uid+".json",{
     method:'PATCH',
     body:JSON.stringify({bal:s.bal,coins:s.coins,dep:s.dep,lc:s.lc,lg:s.lg})
   });
 
-  // Ilk kayitta tum objeyi olusturur
-  const initUser=()=>fetch(`${DB}/users/${uid}.json`,{
+  const initUser=()=>fetch(DB+"/users/"+uid+".json",{
     method:'PUT',
     body:JSON.stringify(s)
   });
@@ -180,10 +178,9 @@ window.onload=async()=>{
     lv.innerText="★ Level "+(1+Math.floor(((s.refs||0)+(s.dep||0))/2));
   };
 
-  // Friends sekmesine basildiginda guncel davet sayisini veritabanindan ceker
   window.refreshUser=async()=>{
     try{
-      const r=await fetch(`${DB}/users/${uid}.json`);
+      const r=await fetch(DB+"/users/"+uid+".json");
       const d=await r.json();
       if(d){s.refs=d.refs||0;s.coins=Math.max(s.coins,d.coins||0);s.dep=d.dep||0;ui();}
     }catch(e){}
@@ -214,34 +211,34 @@ window.onload=async()=>{
     if(tp=='WITHDRAW'&&(s.dep<10||amt<=0||amt>s.bal||!inf))return alert("Min 10 deposit required");
     if(tp=='WITHDRAW')s.bal=+(s.bal-amt).toFixed(6);
     const id="r"+Date.now();
-    await fetch(`${DB}/reqs/${id}.json`,{method:'PUT',body:JSON.stringify({id,tp,uid,amt,inf,st:'p'})});
+    await fetch(DB+"/reqs/"+id+".json",{method:'PUT',body:JSON.stringify({id,tp,uid,amt,inf,st:'p'})});
     ui();await sv();alert("Submitted");
   };
 
   window.ldA=async()=>{
-    const d=await(await fetch(`${DB}/reqs.json`)).json()||{};
+    const d=await(await fetch(DB+"/reqs.json")).json()||{};
     al.innerHTML=Object.values(d).filter(x=>x.st=='p').map(r=>`<div class="card">${r.tp} $${r.amt} (${r.uid})<div class="row"><button class="btn bl" onclick="ac('${r.id}','o')">✔</button><button class="btn br" onclick="ac('${r.id}','n')">✕</button></div></div>`).join('')||"No requests";
   };
 
   window.ac=async(id,st)=>{
-    const r=await(await fetch(`${DB}/reqs/${id}.json`)).json();
-    await fetch(`${DB}/reqs/${id}.json`,{method:'PATCH',body:JSON.stringify({st})});
+    const r=await(await fetch(DB+"/reqs/"+id+".json")).json();
+    await fetch(DB+"/reqs/"+id+".json",{method:'PATCH',body:JSON.stringify({st})});
     if(st=='o'&&r.tp=='DEPOSIT'){
-      const u=await(await fetch(`${DB}/users/${r.uid}.json`)).json();
-      await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({dep:(u.dep||0)+r.amt,bal:(u.bal||0)+r.amt})});
+      const u=await(await fetch(DB+"/users/"+r.uid+".json")).json();
+      await fetch(DB+"/users/"+r.uid+".json",{method:'PATCH',body:JSON.stringify({dep:(u.dep||0)+r.amt,bal:(u.bal||0)+r.amt})});
     }
     ldA();
   };
 
   window.stU=async()=>{
-    const u=await(await fetch(`${DB}/users/${au.value}.json`)).json();
+    const u=await(await fetch(DB+"/users/"+au.value+".json")).json();
     if(!u)return alert("Not found");
     await fetch(`${DB}/users/${au.value}.json`,{method:'PATCH',body:JSON.stringify({bal:(u.bal||0)+(+ab2.value||0),refs:(u.refs||0)+(+ar.value||0)})});
     alert("Done");
   };
 
   try{
-    const r=await fetch(`${DB}/users/${uid}.json`);
+    const r=await fetch(DB+"/users/"+uid+".json");
     if(!r.ok)throw 0;
     const d=await r.json();
 
@@ -250,10 +247,10 @@ window.onload=async()=>{
     } else {
       if(sp && sp!==uid){
         s.refBy=sp;
-        const irRes=await fetch(`${DB}/users/${sp}.json`);
+        const irRes=await fetch(DB+"/users/"+sp+".json");
         const ir=await irRes.json();
         if(ir){
-          await fetch(`${DB}/users/${sp}.json`,{
+          await fetch(DB+"/users/"+sp+".json",{
             method:'PATCH',
             body:JSON.stringify({
               refs:(ir.refs||0)+1,
