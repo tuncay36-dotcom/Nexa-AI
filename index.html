@@ -27,6 +27,9 @@ input{width:100%;padding:12px;border-radius:9px;background:var(--bg);border:1px 
 .sheet{background:#111827;width:100%;border-radius:22px 22px 0 0;padding:18px;border-top:1px solid #334155}
 .bars{display:flex;align-items:flex-end;gap:3px;height:75px;margin-top:12px}
 .bar{flex:1;background:var(--b);border-radius:3px 3px 0 0;min-height:8px}
+.ulist{max-height:220px;overflow-y:auto;margin-top:8px}
+.uitem{background:var(--bg);padding:10px;border-radius:10px;margin-bottom:6px;font-size:13px;cursor:pointer;border:1px solid #1e293b}
+.uitem:active{border-color:var(--l)}
 </style>
 </head>
 <body>
@@ -46,7 +49,7 @@ input{width:100%;padding:12px;border-radius:9px;background:var(--bg);border:1px 
     <div class="card" style="flex:1"><span style="color:var(--m)">Coins</span><div style="font-size:22px;font-weight:900;margin-top:4px" id="cv">0</div></div>
     <div class="card" style="flex:1;cursor:pointer" onclick="openCalc()"><span style="color:var(--m)">USDT Balance 📊</span><div style="font-size:22px;font-weight:900;color:var(--l);margin-top:4px">$<span id="uv">0.00</span></div></div>
   </div>
-  <div class="row"><button class="btn bb" onclick="go('wl')">⬆️ Deposit</button><button class="btn bl" onclick="go('wl')">⬇️ Withdraw</button></div>
+  <div class="row"><button class="btn bb" onclick="go('wl',document.getElementById('nb-wl'))">⬆️ Deposit</button><button class="btn bl" onclick="go('wl',document.getElementById('nb-wl'))">⬇️ Withdraw</button></div>
 </div>
 
 <div id="t-fr" class="tab">
@@ -59,14 +62,31 @@ input{width:100%;padding:12px;border-radius:9px;background:var(--bg);border:1px 
 </div>
 
 <div id="t-ad" class="tab">
-  <div class="card"><div class="row"><b>👑 Admin</b><button class="btn bd" style="flex:0" onclick="ldA()">🔄</button></div><div id="al" style="font-size:13px;margin:8px 0"></div><div class="row"><input id="au" placeholder="ID"><input type="number" id="ab2" placeholder="+/- $"><input type="number" id="ar" placeholder="+/- Ref"></div><button class="btn bb" style="width:100%" onclick="stU()">Update</button></div>
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <b>👑 Admin Panel</b>
+      <button class="btn bd" style="flex:0;padding:8px 12px" onclick="ldA()">🔄</button>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <div style="flex:1;background:var(--bg);padding:10px;border-radius:10px;text-align:center"><small style="color:var(--m)">ÜYE</small><div style="font-weight:900;color:var(--l)" id="uc">0</div></div>
+      <div style="flex:1;background:var(--bg);padding:10px;border-radius:10px;text-align:center"><small style="color:var(--m)">DEPOSİT</small><div style="font-weight:900;color:var(--b)" id="td">$0</div></div>
+      <div style="flex:1;background:var(--bg);padding:10px;border-radius:10px;text-align:center"><small style="color:var(--m)">BAKİYE</small><div style="font-weight:900" id="tb">$0</div></div>
+    </div>
+    <b style="font-size:13px;color:var(--m)">Bekleyen Talepler</b>
+    <div id="al" style="font-size:13px;margin:6px 0 12px"></div>
+    <b style="font-size:13px;color:var(--m)">Üye Güncelle</b>
+    <div class="row"><input id="au" placeholder="ID"><input type="number" id="ab2" placeholder="+/- $"><input type="number" id="ar" placeholder="+/- Ref"></div>
+    <button class="btn bb" style="width:100%;margin-bottom:12px" onclick="stU()">Update</button>
+    <b style="font-size:13px;color:var(--m)">Kayıtlı Üyeler (Seçmek için tıkla)</b>
+    <div class="ulist" id="ul"></div>
+  </div>
 </div>
 
 <div class="mod" id="calcMod" onclick="if(event.target==this)this.classList.remove('on')">
   <div class="sheet">
     <div class="row"><b style="font-size:20px">My USDT Balance</b><button class="btn bd" style="flex:0;padding:6px 12px" onclick="calcMod.classList.remove('on')">Close ✕</button></div>
     <p style="font-size:13px;color:var(--m);margin:8px 0">Profit generates automatically. Deposit balance to increase daily income.</p>
-    <button class="btn bb" style="width:100%;margin-bottom:12px" onclick="calcMod.classList.remove('on');go('wl')">⬆️ Deposit</button>
+    <button class="btn bb" style="width:100%;margin-bottom:12px" onclick="calcMod.classList.remove('on');go('wl',document.getElementById('nb-wl'))">⬆️ Deposit</button>
     <b>USDT Calculator</b>
     <input type="number" id="cin" value="100" oninput="runCalc()">
     <div class="row" style="margin-top:8px">
@@ -80,9 +100,9 @@ input{width:100%;padding:12px;border-radius:9px;background:var(--bg);border:1px 
 </div>
 
 <div class="nav">
-  <div class="nb" onclick="go('fr',this)">👥 Friends</div>
-  <div class="nb on" onclick="go('fm',this)">⚡ Farm</div>
-  <div class="nb" onclick="go('wl',this)">💳 Account</div>
+  <div class="nb" id="nb-fr" onclick="go('fr',this)">👥 Friends</div>
+  <div class="nb on" id="nb-fm" onclick="go('fm',this)">⚡ Farm</div>
+  <div class="nb" id="nb-wl" onclick="go('wl',this)">💳 Account</div>
 </div>
 
 <script>
@@ -148,7 +168,7 @@ window.onload=async()=>{
     document.getElementById('t-'+i).classList.add('on');
     if(e)e.classList.add('on');
     if(i=='ad')ldA();
-    if(i=='fr')refreshUser();
+    if(i=='fr'||i=='fm'||i=='wl')refreshUser();
   };
 
   const spd=()=>0.0144*(1+(s.refs||0)*0.2);
@@ -182,11 +202,18 @@ window.onload=async()=>{
     try{
       const r=await fetch(DB+"/users/"+uid+".json");
       const d=await r.json();
-      if(d){s.refs=d.refs||0;s.coins=Math.max(s.coins,d.coins||0);s.dep=d.dep||0;ui();}
+      if(d){
+        s.bal=d.bal||0;
+        s.refs=d.refs||0;
+        s.coins=d.coins||0;
+        s.dep=d.dep||0;
+        ui();
+      }
     }catch(e){}
   };
 
   window.clm=async()=>{
+    await refreshUser();
     const m=((Date.now()-s.lc)/36e5)*spd();
     if(m<1e-6)return;
     s.bal=+(s.bal+m).toFixed(6);
@@ -197,6 +224,7 @@ window.onload=async()=>{
 
   window.gft=async()=>{
     if(Date.now()-s.lg<864e5)return alert("Wait 24h");
+    await refreshUser();
     s.bal=+(s.bal+0.05).toFixed(6);
     s.coins+=25;
     s.lg=Date.now();
@@ -206,9 +234,10 @@ window.onload=async()=>{
   };
 
   window.rq=async(tp)=>{
+    await refreshUser();
     const amt=+(tp=='DEPOSIT'?da.value:wm.value),inf=tp=='DEPOSIT'?'Deposit':wa.value;
     if(tp=='DEPOSIT'&&amt<10)return alert("Min 10");
-    if(tp=='WITHDRAW'&&(s.dep<10||amt<=0||amt>s.bal||!inf))return alert("Min 10 deposit required");
+    if(tp=='WITHDRAW'&&(s.dep<10||amt<=0||amt>s.bal||!inf))return alert("Min 10 deposit required or insufficient balance");
     if(tp=='WITHDRAW')s.bal=+(s.bal-amt).toFixed(6);
     const id="r"+Date.now();
     await fetch(DB+"/reqs/"+id+".json",{method:'PUT',body:JSON.stringify({id,tp,uid,amt,inf,st:'p'})});
@@ -216,8 +245,40 @@ window.onload=async()=>{
   };
 
   window.ldA=async()=>{
-    const d=await(await fetch(DB+"/reqs.json")).json()||{};
-    al.innerHTML=Object.values(d).filter(x=>x.st=='p').map(r=>`<div class="card">${r.tp} $${r.amt} (${r.uid})<div class="row"><button class="btn bl" onclick="ac('${r.id}','o')">✔</button><button class="btn br" onclick="ac('${r.id}','n')">✕</button></div></div>`).join('')||"No requests";
+    const [reqRes, usrRes] = await Promise.all([
+      fetch(DB+"/reqs.json"),
+      fetch(DB+"/users.json")
+    ]);
+    const d = await reqRes.json() || {};
+    const users = await usrRes.json() || {};
+    const entries = Object.entries(users);
+
+    let totalDep = 0, totalBal = 0;
+    entries.forEach(([, v]) => {
+      totalDep += +(v.dep || 0);
+      totalBal += +(v.bal || 0);
+    });
+
+    uc.innerText = entries.length;
+    td.innerText = "$" + totalDep.toFixed(0);
+    tb.innerText = "$" + totalBal.toFixed(2);
+
+    al.innerHTML=Object.values(d).filter(x=>x.st=='p').map(r=>`<div class="card" style="background:var(--bg);padding:10px;margin-bottom:6px">${r.tp} <b>$${r.amt}</b> (${r.uid})<br><small style="color:var(--m)">${r.inf}</small><div class="row" style="margin-top:6px"><button class="btn bl" style="padding:8px" onclick="ac('${r.id}','o')">✔</button><button class="btn br" style="padding:8px" onclick="ac('${r.id}','n')">✕</button></div></div>`).join('')||"<span style='color:var(--m)'>Bekleyen talep yok</span>";
+
+    entries.sort((a,b)=>(b[1].bal||0)-(a[1].bal||0));
+    ul.innerHTML = entries.map(([id, v]) => `
+      <div class="uitem" onclick="au.value='${id}'">
+        <div class="row">
+          <b>ID: ${id}</b>
+          <b style="color:var(--l)">$${(v.bal||0).toFixed(2)}</b>
+        </div>
+        <div class="row" style="color:var(--m);font-size:12px;margin-top:4px">
+          <span>Dep: $${v.dep||0}</span>
+          <span>Ref: ${v.refs||0}</span>
+          <span>Coin: ${v.coins||0}</span>
+        </div>
+      </div>
+    `).join('') || "<span style='color:var(--m)'>Henüz üye yok</span>";
   };
 
   window.ac=async(id,st)=>{
@@ -226,6 +287,9 @@ window.onload=async()=>{
     if(st=='o'&&r.tp=='DEPOSIT'){
       const u=await(await fetch(DB+"/users/"+r.uid+".json")).json();
       await fetch(DB+"/users/"+r.uid+".json",{method:'PATCH',body:JSON.stringify({dep:(u.dep||0)+r.amt,bal:(u.bal||0)+r.amt})});
+    }else if(st=='n'&&r.tp=='WITHDRAW'){
+      const u=await(await fetch(DB+"/users/"+r.uid+".json")).json();
+      await fetch(DB+"/users/"+r.uid+".json",{method:'PATCH',body:JSON.stringify({bal:+((u.bal||0)+r.amt).toFixed(6)})});
     }
     ldA();
   };
@@ -235,6 +299,7 @@ window.onload=async()=>{
     if(!u)return alert("Not found");
     await fetch(`${DB}/users/${au.value}.json`,{method:'PATCH',body:JSON.stringify({bal:(u.bal||0)+(+ab2.value||0),refs:(u.refs||0)+(+ar.value||0)})});
     alert("Done");
+    ldA();
   };
 
   try{
@@ -245,6 +310,7 @@ window.onload=async()=>{
     if(d){
       s={...s,...d};
     } else {
+      s.lc=Date.now();
       if(sp && sp!==uid){
         s.refBy=sp;
         const irRes=await fetch(DB+"/users/"+sp+".json");
