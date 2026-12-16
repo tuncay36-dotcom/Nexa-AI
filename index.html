@@ -49,5 +49,287 @@ input{width:100%;padding:12px;border-radius:9px;background:var(--bg);border:1px 
   </div>
   <div class="row"><button class="btn bb" onclick="go('wl',document.getElementById('nb-wl'))">⬆️ Deposit</button><button class="btn bl" onclick="go('wl',document.getElementById('nb-wl'))">⬇️ Withdraw</button></div>
 </div>
-<script src="https://telegram.org"></script>
-const DB = "https://firebaseio.com", BOT = "NexaAIpulse_bot", APP = "app";
+<div id="t-fr" class="tab">
+  <div class="card">
+    <b style="font-size:17px">Invite Friends (2 Levels)</b>
+    <p style="font-size:12px;color:var(--m);margin-top:4px">1st Level: +1 Ref & +10 Coins • 2nd Level: +1 Ref & +5 Coins</p>
+    <div style="font-size:22px;font-weight:900;color:var(--l);margin:8px 0" id="rc">0 Invites</div>
+    <div class="adr" id="rb"></div>
+    <div class="row"><button class="btn bd" onclick="cp(rl)">📋 Copy</button><button class="btn bb" onclick="sh()">↗️ Invite</button></div>
+  </div>
+</div>
+
+<div id="t-wl" class="tab">
+  <div class="card"><b>Deposit USDT (TRC20)</b><div class="adr" onclick="cp(this.innerText)">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div><input type="number" id="da" placeholder="Amount (Min 10)"><button class="btn bb" style="width:100%" onclick="rq('DEPOSIT')">Deposit</button></div>
+  <div class="card"><b>Withdraw USDT (<span id="dp">0</span>/10 Deposit)</b><input id="wa" placeholder="TRC20 Address"><input type="number" id="wm" placeholder="Amount"><button class="btn bl" style="width:100%" onclick="rq('WITHDRAW')">Withdraw</button></div>
+</div>
+
+<div id="t-ad" class="tab">
+  <div class="card">
+    <div class="row" style="margin-bottom:10px">
+      <b>👑 Admin Panel</b>
+      <button class="btn bd" style="flex:0;padding:8px 12px" onclick="ldA()">🔄</button>
+    </div>
+    <div class="row" style="margin-bottom:10px">
+      <div style="flex:1;background:var(--bg);padding:8px;border-radius:10px;text-align:center"><small style="color:var(--m)">ONLINE</small><div style="font-weight:900;color:var(--l)" id="onl">0</div></div>
+      <div style="flex:1;background:var(--bg);padding:8px;border-radius:10px;text-align:center"><small style="color:var(--m)">ÜYE</small><div style="font-weight:900" id="uc">0</div></div>
+      <div style="flex:1;background:var(--bg);padding:8px;border-radius:10px;text-align:center"><small style="color:var(--m)">DEPOSİT</small><div style="font-weight:900;color:var(--b)" id="td">$0</div></div>
+      <div style="flex:1;background:var(--bg);padding:8px;border-radius:10px;text-align:center"><small style="color:var(--m)">BAKİYE</small><div style="font-weight:900" id="tb">$0</div></div>
+    </div>
+    <b style="font-size:13px;color:var(--m)">Bekleyen Talepler</b>
+    <div id="al" style="font-size:13px;margin:6px 0 12px"></div>
+    <b style="font-size:13px;color:var(--m)">Üye Güncelle</b>
+    <div class="row"><input id="au" placeholder="ID"><input type="number" id="ab2" placeholder="+/- $"><input type="number" id="ar" placeholder="+/- Ref"></div>
+    <button class="btn bb" style="width:100%;margin-bottom:8px" onclick="stU()">Update</button>
+    <button class="btn bd" style="width:100%;margin-bottom:12px;font-size:13px" onclick="syncRefs()">🔄 Eski Referansları Eşitle (2. Seviye)</button>
+    <b style="font-size:13px;color:var(--m)">Kayıtlı Üyeler (🟢 Aktif • Seçmek için tıkla)</b>
+    <div class="ulist" id="ul"></div>
+  </div>
+</div>
+
+<div class="mod" id="calcMod" onclick="if(event.target==this)this.classList.remove('on')">
+  <div class="sheet">
+    <div class="row"><b style="font-size:20px">My USDT Balance</b><button class="btn bd" style="flex:0;padding:6px 12px" onclick="calcMod.classList.remove('on')">Close ✕</button></div>
+    <p style="font-size:13px;color:var(--m);margin:8px 0">Profit generates automatically. Deposit balance to increase daily income.</p>
+    <button class="btn bb" style="width:100%;margin-bottom:12px" onclick="calcMod.classList.remove('on');go('wl',document.getElementById('nb-wl'))">⬆️ Deposit</button>
+    <b>USDT Calculator</b>
+    <input type="number" id="cin" value="100" oninput="runCalc()">
+    <div class="row" style="margin-top:8px">
+      <div class="card" style="flex:1;margin:0;padding:10px"><small style="color:var(--m)">AFTER 30 DAYS</small><div style="font-weight:900;color:var(--l)" id="c30">$0</div></div>
+      <div class="card" style="flex:1;margin:0;padding:10px"><small style="color:var(--m)">PROFIT</small><div style="font-weight:900" id="cpr">$0</div></div>
+      <div class="card" style="flex:1;margin:0;padding:10px"><small style="color:var(--m)">DAY 30</small><div style="font-weight:900;color:var(--b)" id="cd30">$0</div></div>
+    </div>
+    <div class="bars" id="bars"></div>
+    <div id="binfo" style="font-size:12px;color:var(--m);margin-top:6px">Tap bars to view daily profit</div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="nb" id="nb-fr" onclick="go('fr',this)">👥 Friends</div>
+  <div class="nb on" id="nb-fm" onclick="go('fm',this)">⚡ Farm</div>
+  <div class="nb" id="nb-wl" onclick="go('wl',this)">💳 Account</div>
+</div>
+<script>
+const sdk = document.createElement('script');
+sdk.src = "https://telegram.org" + "/js/telegram-web-app.js";
+document.head.appendChild(sdk);
+
+const DB = "https://" + "gamelevel-5ce18-default-rtdb" + ".firebaseio.com";
+const BOT = "NexaAIpulse_bot", APP = "app", ADMIN_USER = "tuncay3615";
+let s = {bal:0, coins:0, refs:0, dep:0, lc:Date.now(), lg:0, la:Date.now(), refBy:""};
+
+setInterval(()=>{
+  pop.innerHTML=`✅ <b>${Math.floor(10+Math.random()*89)}***${Math.floor(10+Math.random()*89)}</b> withdrew <b>$${Math.floor(10+Math.random()*45)} USDT</b>`;
+  pop.style.display='block';
+  setTimeout(()=>pop.style.display='none',3e3);
+},9e3);
+
+window.openCalc=()=>{calcMod.classList.add('on');cin.value=Math.max(10,s.bal.toFixed(2));runCalc()};
+window.runCalc=()=>{
+  let b=+cin.value||0,start=b,html="",d30=0;
+  for(let i=1;i<=30;i++){let d=b*0.04;b+=d;if(i==30)d30=d;html+=`<div class="bar" style="height:${Math.min(100,15+i*2.8)}%" onclick="binfo.innerText='Day ${i}: +$${d.toFixed(2)}, balance $${b.toFixed(2)}'"></div>`}
+  c30.innerText="$"+b.toFixed(2);cpr.innerText="$"+(b-start).toFixed(2);cd30.innerText="$"+d30.toFixed(2);bars.innerHTML=html;
+};
+
+function getRefParam(tg) {
+  let raw = tg?.initDataUnsafe?.start_param || "";
+  if (!raw && tg?.initData) {
+    try { raw = new URLSearchParams(tg.initData).get("start_param") || ""; } catch (e) {}
+  }
+  if (!raw) {
+    const p = new URLSearchParams(window.location.search);
+    raw = p.get("tgWebAppStartParam") || p.get("startapp") || p.get("ref") || "";
+  }
+  if (!raw && window.location.hash) {
+    const h = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+    raw = h.get("tgWebAppStartParam") || h.get("startapp") || "";
+  }
+  return String(raw).replace(/^ref_/i, "").trim();
+}
+
+async function startApp() {
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+
+  const u = tg?.initDataUnsafe?.user;
+  const uid = String(u?.id || localStorage.getItem('id') || Math.floor(1e5+Math.random()*9e5));
+  const uname = String(u?.username || "").toLowerCase();
+  localStorage.setItem('id', uid);
+  un.innerText = (u?.first_name || "Member") + " • " + uid;
+
+  const isAdmin = (uname === ADMIN_USER.toLowerCase());
+  if (isAdmin) {
+    lv.innerText = "👑 Admin";
+    lv.onclick = () => go('ad');
+  }
+
+  window.rl = "https://" + "t.me/" + BOT + "/" + APP + "?startapp=ref_" + uid;
+  rb.innerText = rl;
+  const sp = getRefParam(tg);
+
+  window.cp = x => {
+    if (navigator.clipboard) { navigator.clipboard.writeText(x).then(()=>alert("Copied!")); }
+    else { const el=document.createElement('textarea');el.value=x;document.body.appendChild(el);el.select();document.execCommand('copy');document.body.removeChild(el);alert("Copied!"); }
+  };
+
+  window.sh = () => {
+    const shareText = "Join NexaAI and start mining USDT!";
+    const shareUrl = "https://" + "t.me/share/url?url=" + encodeURIComponent(rl) + "&text=" + encodeURIComponent(shareText);
+    if (tg && tg.openTelegramLink) { tg.openTelegramLink(shareUrl); }
+    else { window.open(shareUrl, '_blank'); }
+  };
+
+  window.go = (i, e) => {
+    document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('on'));
+    document.getElementById('t-'+i).classList.add('on');
+    if (e) e.classList.add('on');
+    if (i=='ad') ldA();
+    if (i=='fr'||i=='fm'||i=='wl') refreshUser();
+  };
+
+  const spd = () => 0.0144 * (1 + (s.refs||0)*0.2);
+  setInterval(() => {
+    const p = (((Date.now()-s.lc)/36e5)*spd()).toFixed(9).split('.');
+    ci.innerText = p[0]; cd.innerText = p[1];
+  }, 80);
+
+  const ping = () => fetch(`${DB}/users/${uid}.json`, { method:'PATCH', body:JSON.stringify({la:Date.now()}) }).catch(()=>{});
+  const sv = () => fetch(`${DB}/users/${uid}.json`, { method:'PATCH', body:JSON.stringify({bal:s.bal,coins:s.coins,dep:s.dep,lc:s.lc,lg:s.lg,la:Date.now(),refBy:s.refBy||""}) });
+  const initUser = () => fetch(`${DB}/users/${uid}.json`, { method:'PUT', body:JSON.stringify(s) });
+
+  const ui = () => {
+    hb.innerText = (s.bal||0).toFixed(4);
+    uv.innerText = (s.bal||0).toFixed(2);
+    cv.innerText = s.coins||0;
+    hr.innerText = "$" + spd().toFixed(4) + "/hr";
+    ml.innerText = (2 + (s.refs||0)*0.4).toFixed(1) + "x";
+    rc.innerText = (s.refs||0) + " Invites";
+    dp.innerText = s.dep||0;
+    if (!isAdmin) lv.innerText = "★ Level " + (1 + Math.floor(((s.refs||0)+(s.dep||0))/2));
+  };
+
+  async function processReferral(inviterId) {
+    if (!inviterId || inviterId === uid) return false;
+    try {
+      const ir = await (await fetch(`${DB}/users/${inviterId}.json`)).json();
+      if (!ir) return false;
+      s.refBy = inviterId;
+      await fetch(`${DB}/users/${inviterId}.json`, { method:'PATCH', body:JSON.stringify({refs:(ir.refs||0)+1, coins:(ir.coins||0)+10}) });
+      if (ir.refBy && ir.refBy !== uid && ir.refBy !== inviterId) {
+        const up = await (await fetch(`${DB}/users/${ir.refBy}.json`)).json();
+        if (up) await fetch(`${DB}/users/${ir.refBy}.json`, { method:'PATCH', body:JSON.stringify({refs:(up.refs||0)+1, coins:(up.coins||0)+5}) });
+      }
+      return true;
+    } catch (e) { return false; }
+  }
+
+  window.refreshUser = async () => {
+    try {
+      const d = await (await fetch(`${DB}/users/${uid}.json`)).json();
+      if (d) { s.bal=d.bal||0; s.refs=d.refs||0; s.coins=d.coins||0; s.dep=d.dep||0; if(d.refBy) s.refBy=d.refBy; ui(); }
+    } catch (e) {}
+  };
+
+  window.clm = async () => {
+    await refreshUser();
+    const m = ((Date.now()-s.lc)/36e5)*spd();
+    if (m < 1e-6) return;
+    s.bal = +(s.bal+m).toFixed(6); s.lc = Date.now(); ui(); await sv();
+  };
+
+  window.gft = async () => {
+    if (Date.now()-s.lg < 864e5) return alert("Wait 24h");
+    await refreshUser();
+    s.bal = +(s.bal+0.05).toFixed(6); s.coins += 25; s.lg = Date.now(); ui(); await sv(); alert("+$0.05 USDT!");
+  };
+
+  window.rq = async (tp) => {
+    await refreshUser();
+    const amt = +(tp=='DEPOSIT'?da.value:wm.value), inf = tp=='DEPOSIT'?'Deposit':wa.value;
+    if (tp=='DEPOSIT' && amt<10) return alert("Min 10");
+    if (tp=='WITHDRAW' && (s.dep<10||amt<=0||amt>s.bal||!inf)) return alert("Min 10 deposit required or insufficient balance");
+    if (tp=='WITHDRAW') s.bal = +(s.bal-amt).toFixed(6);
+    const id = "r"+Date.now();
+    await fetch(`${DB}/reqs/${id}.json`, { method:'PUT', body:JSON.stringify({id,tp,uid,amt,inf,st:'p'}) });
+    ui(); await sv(); alert("Submitted");
+  };
+
+  window.ldA = async () => {
+    const [reqRes, usrRes] = await Promise.all([fetch(`${DB}/reqs.json`), fetch(`${DB}/users.json`)]);
+    const d = await reqRes.json() || {}, users = await usrRes.json() || {};
+    const entries = Object.entries(users), now = Date.now();
+    let totalDep = 0, totalBal = 0, onlineCount = 0;
+    entries.forEach(([, v]) => { totalDep += +(v.dep||0); totalBal += +(v.bal||0); if (v.la && (now-v.la)<60000) onlineCount++; });
+    onl.innerText = "🟢 " + onlineCount; uc.innerText = entries.length; td.innerText = "$" + totalDep.toFixed(0); tb.innerText = "$" + totalBal.toFixed(2);
+    al.innerHTML = Object.values(d).filter(x=>x.st=='p').map(r=>`<div class="card" style="background:var(--bg);padding:10px;margin-bottom:6px">${r.tp} <b>$${r.amt}</b> (${r.uid})<br><small style="color:var(--m)">${r.inf}</small><div class="row" style="margin-top:6px"><button class="btn bl" style="padding:8px" onclick="ac('${r.id}','o')">✔</button><button class="btn br" style="padding:8px" onclick="ac('${r.id}','n')">✕</button></div></div>`).join('') || "<span style='color:var(--m)'>Bekleyen talep yok</span>";
+    entries.sort((a,b)=>((b[1].la||0)-(a[1].la||0)));
+    ul.innerHTML = entries.map(([id, v]) => `<div class="uitem" onclick="au.value='${id}'"><div class="row"><b>${(v.la&&(now-v.la)<60000)?'🟢':'⚪'} ID: ${id}</b><b style="color:var(--l)">$${(v.bal||0).toFixed(2)}</b></div><div class="row" style="color:var(--m);font-size:12px;margin-top:4px"><span>Dep: $${v.dep||0}</span><span>Ref: ${v.refs||0}</span><span>Coin: ${v.coins||0}</span></div></div>`).join('') || "<span style='color:var(--m)'>Henüz üye yok</span>";
+  };
+
+  window.syncRefs = async () => {
+    const users = await (await fetch(`${DB}/users.json`)).json() || {};
+    const counts = {};
+    Object.entries(users).forEach(([id, v]) => {
+      const l1 = String(v.refBy||"").trim();
+      if (l1 && users[l1] && l1!==id) {
+        counts[l1] = (counts[l1]||0) + 1;
+        const l2 = String(users[l1].refBy||"").trim();
+        if (l2 && users[l2] && l2!==id && l2!==l1) counts[l2] = (counts[l2]||0) + 1;
+      }
+    });
+    let updated = 0;
+    for (const [id, calcRefs] of Object.entries(counts)) {
+      if (calcRefs > +(users[id].refs||0)) {
+        await fetch(`${DB}/users/${id}.json`, { method:'PATCH', body:JSON.stringify({refs:calcRefs}) });
+        updated++;
+      }
+    }
+    alert(`Tamamlandı! ${updated} üyenin eksik referansları eklendi.`); ldA(); refreshUser();
+  };
+
+  window.ac = async (id, st) => {
+    const r = await (await fetch(`${DB}/reqs/${id}.json`)).json();
+    await fetch(`${DB}/reqs/${id}.json`, { method:'PATCH', body:JSON.stringify({st}) });
+    if (st=='o' && r.tp=='DEPOSIT') {
+      const u = await (await fetch(`${DB}/users/${r.uid}.json`)).json();
+      await fetch(`${DB}/users/${r.uid}.json`, { method:'PATCH', body:JSON.stringify({dep:(u.dep||0)+r.amt, bal:(u.bal||0)+r.amt}) });
+    } else if (st=='n' && r.tp=='WITHDRAW') {
+      const u = await (await fetch(`${DB}/users/${r.uid}.json`)).json();
+      await fetch(`${DB}/users/${r.uid}.json`, { method:'PATCH', body:JSON.stringify({bal:+((u.bal||0)+r.amt).toFixed(6)}) });
+    }
+    ldA();
+  };
+
+  window.stU = async () => {
+    const u = await (await fetch(`${DB}/users/${au.value}.json`)).json();
+    if (!u) return alert("Not found");
+    await fetch(`${DB}/users/${au.value}.json`, { method:'PATCH', body:JSON.stringify({bal:(u.bal||0)+(+ab2.value||0), refs:(u.refs||0)+(+ar.value||0)}) });
+    alert("Done"); ldA();
+  };
+
+  try {
+    const r = await fetch(`${DB}/users/${uid}.json`);
+    if (!r.ok) throw 0;
+    const d = await r.json();
+    if (d) {
+      s = {...s, ...d};
+      if (!s.refBy && sp && sp !== uid) {
+        const linked = await processReferral(sp);
+        if (linked) await sv(); else ping();
+      } else { ping(); }
+    } else {
+      s.lc = Date.now(); s.la = Date.now();
+      if (sp && sp !== uid) await processReferral(sp);
+      await initUser();
+    }
+    setInterval(ping, 30000);
+    st.innerText = "🟢";
+    ui();
+  } catch (e) { st.innerText = "🔴"; }
+}
+
+sdk.onload = startApp;
+sdk.onerror = startApp;
+</script>
+</body>
+</html>
