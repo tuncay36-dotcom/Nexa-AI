@@ -53,7 +53,13 @@ input{width:100%;padding:12px;border-radius:9px;background:var(--bg);border:1px 
 </div>
 
 <div id="t-fr" class="tab">
-  <div class="card"><b style="font-size:17px">Invite Friends (+10 Coins)</b><div style="font-size:22px;font-weight:900;color:var(--l);margin:8px 0" id="rc">0 Invites</div><div class="adr" id="rb"></div><div class="row"><button class="btn bd" onclick="cp(rl)">📋 Copy</button><button class="btn bb" onclick="sh()">↗️ Invite</button></div></div>
+  <div class="card">
+    <b style="font-size:17px">Invite Friends (2 Levels)</b>
+    <p style="font-size:12px;color:var(--m);margin-top:4px">1st Level: +1 Ref & +10 Coins • 2nd Level: +1 Ref & +5 Coins</p>
+    <div style="font-size:22px;font-weight:900;color:var(--l);margin:8px 0" id="rc">0 Invites</div>
+    <div class="adr" id="rb"></div>
+    <div class="row"><button class="btn bd" onclick="cp(rl)">📋 Copy</button><button class="btn bb" onclick="sh()">↗️ Invite</button></div>
+  </div>
 </div>
 
 <div id="t-wl" class="tab">
@@ -77,7 +83,8 @@ input{width:100%;padding:12px;border-radius:9px;background:var(--bg);border:1px 
     <div id="al" style="font-size:13px;margin:6px 0 12px"></div>
     <b style="font-size:13px;color:var(--m)">Üye Güncelle</b>
     <div class="row"><input id="au" placeholder="ID"><input type="number" id="ab2" placeholder="+/- $"><input type="number" id="ar" placeholder="+/- Ref"></div>
-    <button class="btn bb" style="width:100%;margin-bottom:12px" onclick="stU()">Update</button>
+    <button class="btn bb" style="width:100%;margin-bottom:8px" onclick="stU()">Update</button>
+    <button class="btn bd" style="width:100%;margin-bottom:12px;font-size:13px" onclick="syncRefs()">🔄 Eski Referansları Eşitle (2. Seviye)</button>
     <b style="font-size:13px;color:var(--m)">Kayıtlı Üyeler (🟢 Aktif • Seçmek için tıkla)</b>
     <div class="ulist" id="ul"></div>
   </div>
@@ -302,6 +309,35 @@ window.onload=async()=>{
     }).join('') || "<span style='color:var(--m)'>Henüz üye yok</span>";
   };
 
+  window.syncRefs=async()=>{
+    const users = await (await fetch(DB+"/users.json")).json() || {};
+    const counts = {};
+    Object.entries(users).forEach(([id, v]) => {
+      const l1 = String(v.refBy || "").trim();
+      if (l1 && users[l1] && l1 !== id) {
+        counts[l1] = (counts[l1] || 0) + 1;
+        const l2 = String(users[l1].refBy || "").trim();
+        if (l2 && users[l2] && l2 !== id && l2 !== l1) {
+          counts[l2] = (counts[l2] || 0) + 1;
+        }
+      }
+    });
+    let updated = 0;
+    for (const [id, calcRefs] of Object.entries(counts)) {
+      const curRefs = +(users[id].refs || 0);
+      if (calcRefs > curRefs) {
+        await fetch(`${DB}/users/${id}.json`, {
+          method: 'PATCH',
+          body: JSON.stringify({ refs: calcRefs })
+        });
+        updated++;
+      }
+    }
+    alert(`Tamamlandı! ${updated} üyenin eksik referansları eklendi.`);
+    ldA();
+    refreshUser();
+  };
+
   window.ac=async(id,st)=>{
     const r=await(await fetch(DB+"/reqs/"+id+".json")).json();
     await fetch(DB+"/reqs/"+id+".json",{method:'PATCH',body:JSON.stringify({st})});
@@ -346,6 +382,19 @@ window.onload=async()=>{
               coins:(ir.coins||0)+10
             })
           });
+          if(ir.refBy && ir.refBy!==uid && ir.refBy!==sp){
+            const upRes=await fetch(DB+"/users/"+ir.refBy+".json");
+            const up=await upRes.json();
+            if(up){
+              await fetch(DB+"/users/"+ir.refBy+".json",{
+                method:'PATCH',
+                body:JSON.stringify({
+                  refs:(up.refs||0)+1,
+                  coins:(up.coins||0)+5
+                })
+              });
+            }
+          }
         }
       }
       await initUser();
