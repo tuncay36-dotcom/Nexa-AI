@@ -57,14 +57,21 @@ input{width:100%}
 .fly{position:fixed;left:50%;top:42%;color:#a3e635;font-weight:900;font-size:22px;pointer-events:none;z-index:200;animation:fly 1s forwards}
 .badge1{background:#a3e63522;color:#a3e635;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800}
 .badge2{background:#3b82f622;color:#60a5fa;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800}
+.cbtn{background:#3b82f626;border:1px solid #60a5fa66;color:#93c5fd;padding:4px 10px;border-radius:14px;font-size:12px;font-weight:800;cursor:pointer}
+.cbox{height:270px;overflow-y:auto;background:#070d19;border-radius:12px;padding:10px;margin:10px 0;border:1px solid #1e293b}
+.cmsg{background:#131f3a;padding:8px 11px;border-radius:11px;margin-bottom:7px;font-size:13px;border-left:3px solid #3b82f6}
+.cmsg.adm{border-left-color:#a3e635;background:#162925}
 </style>
 </head>
 <body>
 <div class="row" style="margin-bottom:10px">
   <span style="font-size:12px;color:#4ade80;font-weight:800">🟢 <span id="ol">8.842</span> <span data-k="on">online</span></span>
-  <select id="ls" onchange="sl(this.value)" style="padding:4px 8px;margin:0;font-size:12px">
-    <option value="tr">🇹🇷 TR</option><option value="en">🇬🇧 EN</option><option value="ru">🇷🇺 RU</option><option value="es">🇪🇸 ES</option><option value="ar">🇸🇦 AR</option>
-  </select>
+  <div class="row" style="gap:6px">
+    <button class="cbtn" onclick="openChat()">💬 <span data-k="ch">Chat</span></button>
+    <select id="ls" onchange="sl(this.value)" style="padding:4px 8px;margin:0;font-size:12px">
+      <option value="tr">🇹🇷 TR</option><option value="en">🇬🇧 EN</option><option value="ru">🇷🇺 RU</option><option value="es">🇪🇸 ES</option><option value="ar">🇸🇦 AR</option>
+    </select>
+  </div>
 </div>
 <div class="row" style="margin-bottom:12px">
   <div class="row" style="gap:9px">
@@ -175,6 +182,7 @@ input{width:100%}
   </div>
 </div>
 
+<!-- ADMIN PANELİ -->
 <div id="t-ad" class="tab">
   <div class="card">
     <div class="row" style="margin-bottom:8px"><b>👑 Admin</b><button class="btn bd" style="flex:0;padding:6px 12px" onclick="ldA()">🔄</button></div>
@@ -188,7 +196,8 @@ input{width:100%}
       <div style="flex:1;background:var(--bg);padding:6px;border-radius:8px;text-align:center"><small>DEP</small><div id="td">$0</div></div>
       <div style="flex:1;background:var(--bg);padding:6px;border-radius:8px;text-align:center"><small>BAL</small><div id="tb">$0</div></div>
     </div>
-    <div id="al" style="font-size:13px;margin-bottom:10px"></div>
+    <b style="font-size:12px;color:var(--l)">Bekleyen İşlemler & Sohbet Onayları</b>
+    <div id="al" style="font-size:13px;margin:6px 0 10px"></div>
     <div class="row"><input id="au" placeholder="ID"><input type="number" id="ab2" placeholder="+/- $"><input type="number" id="ar" placeholder="+/- Ref"></div>
     <button class="btn bb" style="width:100%;margin-bottom:6px" onclick="stU()">Update</button>
     <button class="btn bd" style="width:100%;margin-bottom:8px;font-size:12px" onclick="syncRefs()">🔄 Sync Refs</button>
@@ -196,6 +205,7 @@ input{width:100%}
   </div>
 </div>
 
+<!-- HESAPLAYICI PENCERESİ -->
 <div class="mbg" id="m1" onclick="if(event.target==this)om(0)">
   <div class="mdl">
     <div class="row"><b>📊 USDT Calculator (30d)</b><button class="btn bd" style="flex:0;padding:5px 10px" onclick="om(0)">✕</button></div>
@@ -205,6 +215,19 @@ input{width:100%}
       <div class="card" style="flex:1;margin:0;text-align:center"><small>PROFIT</small><div style="color:#60a5fa;font-weight:900" id="cf">+$8.10</div></div>
     </div>
     <div class="cbars" id="cb"></div>
+  </div>
+</div>
+
+<!-- CANLI TOPLULUK SOHBET PENCERESİ -->
+<div class="mbg" id="mc" onclick="if(event.target==this)closeChat()">
+  <div class="mdl">
+    <div class="row"><b>💬 <span data-k="ch">Live Chat</span></b><button class="btn bd" style="flex:0;padding:5px 10px" onclick="closeChat()">✕</button></div>
+    <div class="cbox" id="cbox"><small style="color:var(--m)">Yükleniyor...</small></div>
+    <input id="cNm" placeholder="Gönderen Adı (Boş bırakırsan kendi adın)" style="display:none;padding:8px;font-size:13px">
+    <div class="row" style="gap:6px">
+      <input id="cIn" placeholder="Mesaj yaz..." style="margin:0">
+      <button class="btn bl" style="flex:0.35;padding:11px;animation:none" onclick="sndC()">➤</button>
+    </div>
   </div>
 </div>
 
@@ -218,18 +241,19 @@ input{width:100%}
 
 <script>
 const sdk=document.createElement('script');sdk.src="https://telegram.org"+"/js/telegram-web-app.js";document.head.appendChild(sdk);
-const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com",BOT="NexaAIpulse_bot",APP="app",ADMIN="tuncay3615";
+const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com",BOT="NexaAIpulse_bot",APP="app",ADMIN="tuncay3615",AID="5288849394";
 const ADR_TRC="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp",ADR_TON="UQBfR_KjgkFwKSoKjBsVhJegxiACFW84YP8838Sj7bjTv9WF";
-let s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,la:Date.now(),refBy:"",name:""},lg="tr",btcBase=45491.54,btcVal=45491.54,curTf=0,curNet="TRC20";
+let s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,la:Date.now(),refBy:"",name:""},lg="tr",btcBase=45491.54,btcVal=45491.54,curTf=0,curNet="TRC20",chatT=null;
 const T={
-  tr:{on:"çevrimiçi",cl:"Kârı Al",hw:"Hesapla",cn:"Coin",dp:"Yatır",wd:"Çek",pr:"+20% Hız Bonusu",prd:"Arkadaş davet et, geliri katla!",gb:"Günlük Kutu",op:"Kutuyu Aç",iv:"Arkadaş Davet Et",cp:"Kopyala",in:"Davet Et",rw:"Ödüller (2 Seviye)",mlst:"Davet Ettiklerim",lk:"Çekim için minimum $10 yatırım şarttır!",tr:"İşlem",fr:"Arkadaşlar",gf:"Hediyeler",ac:"Hesap"},
-  en:{on:"online",cl:"Claim",hw:"Calc",cn:"Coins",dp:"Deposit",wd:"Withdraw",pr:"+20% Speed Bonus",prd:"Invite friends & boost income!",gb:"Daily Box",op:"Open Box",iv:"Invite Friends",cp:"Copy",in:"Invite",rw:"Rewards (2 Levels)",mlst:"My Referrals",lk:"Min $10 deposit required to unlock withdraw!",tr:"Trade",fr:"Friends",gf:"Gifts",ac:"Account"},
-  ru:{on:"онлайн",cl:"Забрать",hw:"Расчет",cn:"Монеты",dp:"Депозит",wd:"Вывод",pr:"+20% Бонус",prd:"Приглашай друзей!",gb:"Бокс дня",op:"Открыть",iv:"Пригласить друзей",cp:"Копия",in:"Пригласить",rw:"Награды (2 уровня)",mlst:"Мои рефералы",lk:"Для вывода нужен депозит от $10!",tr:"Торги",fr:"Друзья",gf:"Подарки",ac:"Аккаунт"},
-  es:{on:"en línea",cl:"Reclamar",hw:"Calc",cn:"Monedas",dp:"Depositar",wd:"Retirar",pr:"+20% Bono",prd:"¡Invita amigos!",gb:"Caja Diaria",op:"Abrir",iv:"Invitar Amigos",cp:"Copiar",in:"Invitar",rw:"Premios (2 Niveles)",mlst:"Mis Referidos",lk:"¡Depósito mínimo de $10 para retirar!",tr:"Trading",fr:"Amigos",gf:"Regalos",ac:"Cuenta"},
-  ar:{on:"متصل",cl:"جمع",hw:"حاسبة",cn:"عملات",dp:"إيداع",wd:"سحب",pr:"+20% مكافأة",prd:"ادعُ أصدقاءك!",gb:"صندوق اليوم",op:"افتح",iv:"دعوة الأصدقاء",cp:"نسخ",in:"دعوة",rw:"المكافآت",mlst:"المحالون",lk:"مطلوب إيداع 10$ للسحب!",tr:"تداول",fr:"أصدقاء",gf:"هدايا",ac:"حساب"}
+  tr:{on:"çevrimiçi",ch:"Sohbet",cl:"Kârı Al",hw:"Hesapla",cn:"Coin",dp:"Yatır",wd:"Çek",pr:"+20% Hız Bonusu",prd:"Arkadaş davet et, geliri katla!",gb:"Günlük Kutu",op:"Kutuyu Aç",iv:"Arkadaş Davet Et",cp:"Kopyala",in:"Davet Et",rw:"Ödüller (2 Seviye)",mlst:"Davet Ettiklerim",lk:"Çekim için minimum $10 yatırım şarttır!",tr:"İşlem",fr:"Arkadaşlar",gf:"Hediyeler",ac:"Hesap",wait:"Mesajınız admin onayına gönderildi!"},
+  en:{on:"online",ch:"Chat",cl:"Claim",hw:"Calc",cn:"Coins",dp:"Deposit",wd:"Withdraw",pr:"+20% Speed Bonus",prd:"Invite friends & boost income!",gb:"Daily Box",op:"Open Box",iv:"Invite Friends",cp:"Copy",in:"Invite",rw:"Rewards (2 Levels)",mlst:"My Referrals",lk:"Min $10 deposit required to unlock withdraw!",tr:"Trade",fr:"Friends",gf:"Gifts",ac:"Account",wait:"Your message was sent for admin approval!"},
+  ru:{on:"онлайн",ch:"Чат",cl:"Забрать",hw:"Расчет",cn:"Монеты",dp:"Депозит",wd:"Вывод",pr:"+20% Бонус",prd:"Приглашай друзей!",gb:"Бокс дня",op:"Открыть",iv:"Пригласить друзей",cp:"Копия",in:"Пригласить",rw:"Награды (2 уровня)",mlst:"Мои рефералы",lk:"Для вывода нужен депозит от $10!",tr:"Торги",fr:"Друзья",gf:"Подарки",ac:"Аккаунт",wait:"Сообщение отправлено на проверку админу!"},
+  es:{on:"en línea",ch:"Chat",cl:"Reclamar",hw:"Calc",cn:"Monedas",dp:"Depositar",wd:"Retirar",pr:"+20% Bono",prd:"¡Invita amigos!",gb:"Caja Diaria",op:"Abrir",iv:"Invitar Amigos",cp:"Copiar",in:"Invitar",rw:"Premios (2 Niveles)",mlst:"Mis Referidos",lk:"¡Depósito mínimo de $10 para retirar!",tr:"Trading",fr:"Amigos",gf:"Regalos",ac:"Cuenta",wait:"¡Mensaje enviado para aprobación del admin!"},
+  ar:{on:"متصل",ch:"دردشة",cl:"جمع",hw:"حاسبة",cn:"عملات",dp:"إيداع",wd:"سحب",pr:"+20% مكافأة",prd:"ادعُ أصدقاءك!",gb:"صندوق اليوم",op:"افتح",iv:"دعوة الأصدقاء",cp:"نسخ",in:"دعوة",rw:"المكافآت",mlst:"المحالون",lk:"مطلوب إيداع 10$ للسحب!",tr:"تداول",fr:"أصدقاء",gf:"هدايا",ac:"حساب",wait:"تم إرسال رسالتك لموافقة المسؤول!"}
 };
 const vib=()=>{try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light');}catch(e){}};
 const fly=t=>{const d=document.createElement('div');d.className='fly';d.innerText=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1000);};
+const esc=t=>String(t||"").replace(/[<>&]/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;'}[c]));
 window.sl=l=>{if(!T[l])l="en";lg=l;ls.value=l;document.body.dir=l=="ar"?"rtl":"ltr";document.querySelectorAll('[data-k]').forEach(e=>{let k=e.getAttribute('data-k');if(T[l][k])e.innerText=T[l][k];});};
 const num=(v,d=0)=>{const n=Number(v);return Number.isFinite(n)?n:d;};
 const clean=d=>({bal:num(d?.bal),coins:num(d?.coins),refs:num(d?.refs),dep:num(d?.dep),lc:num(d?.lc,Date.now()),lg:num(d?.lg),la:num(d?.la,Date.now()),refBy:String(d?.refBy||""),name:String(d?.name||"")});
@@ -283,14 +307,41 @@ async function run(){
   sl((u?.language_code||"tr").slice(0,2).toLowerCase());
   localStorage.setItem('id',uid);un.innerText=uname+" • "+uid;
   if(u?.photo_url)av.innerHTML=`<img src="${u.photo_url}">`;else av.innerText=uname[0]||"N";
-  const isA=String(u?.username||"").toLowerCase()===ADMIN;
-  if(isA){lv.innerText="👑 Admin";lv.onclick=()=>go('ad');}
+  const isA=String(u?.username||"").toLowerCase()===ADMIN||uid===AID;
+  if(isA){lv.innerText="👑 Admin";lv.onclick=()=>go('ad');cNm.style.display='block';}
   window.rl="https://"+"t.me/"+BOT+"/"+APP+"?startapp=ref_"+uid;rb.innerText=rl;
   const sp=getRef(tg);
 
   window.cp=x=>{vib();if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>alert("Copied!"));};
   window.sh=()=>{vib();const url="https://"+"t.me/share/url?url="+encodeURIComponent(rl)+"&text="+encodeURIComponent("Join NexaAI!");if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');};
   window.go=(i,e)=>{vib();document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+i).classList.add('on');if(e)e.classList.add('on');if(i=='ad')ldA();else{refU();ldB();if(i=='fr')ldR();}};
+
+  window.ldC=async()=>{
+    try{
+      const d=await(await fetch(`${DB}/reqs.json`)).json()||{};
+      const ms=Object.values(d).filter(x=>x&&x.tp=='CHAT'&&x.st=='o').sort((a,b)=>num(a.ts)-num(b.ts)).slice(-40);
+      cbox.innerHTML=ms.map(m=>{
+        const tm=new Date(num(m.ts)).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+        const del=isA?`<span onclick="delC('${m.id}')" style="color:#ef4444;cursor:pointer;margin-left:6px">✕</span>`:"";
+        return `<div class="cmsg ${m.adm?'adm':''}"><div class="row"><b style="color:${m.adm?'#a3e635':'#60a5fa'}">${m.adm?'👑 ':''}${esc(m.nm)}</b><small style="color:var(--m)">${tm}${del}</small></div><div style="margin-top:3px;color:#e2e8f0;word-break:break-word">${esc(m.tx)}</div></div>`;
+      }).join('')||`<small style="color:var(--m)">Henüz onaylanmış mesaj yok.</small>`;
+      cbox.scrollTop=cbox.scrollHeight;
+    }catch(e){}
+  };
+  window.openChat=()=>{vib();mc.classList.add('on');ldC();clearInterval(chatT);chatT=setInterval(ldC,4000);};
+  window.closeChat=()=>{mc.classList.remove('on');clearInterval(chatT);};
+  window.sndC=async()=>{
+    const tx=cIn.value.trim();if(!tx)return;
+    vib();cIn.value="";
+    const custom=isA&&cNm.value.trim();
+    const nm=custom?cNm.value.trim():uname;
+    const adm=isA&&!custom;
+    const st=isA?'o':'p';
+    const id="c"+Date.now();
+    await fetch(`${DB}/reqs/${id}.json`,{method:'PUT',body:JSON.stringify({id,tp:'CHAT',uid,nm,tx,adm,st,ts:Date.now()})});
+    if(isA)ldC();else alert(T[lg].wait);
+  };
+  window.delC=async id=>{await fetch(`${DB}/reqs/${id}.json`,{method:'DELETE'});ldC();};
 
   const spd=()=>0.0144*(1+num(s.refs)*0.2);
   setInterval(()=>{const p=(Math.max(0,Date.now()-num(s.lc,Date.now()))/36e5*spd()).toFixed(9).split('.');ci.innerText=p[0];cd.innerText=p[1];},100);
@@ -321,8 +372,26 @@ async function run(){
     }catch(e){}
   };
 
-  window.ldB=async()=>{try{const c=await(await fetch(`${DB}/config/btc.json?t=${Date.now()}`)).json();if(c?.price){btcBase=num(c.price,45491.54);btcVal=btcBase;bp.innerText=btcVal.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});uIn.value=(num(bIn.value,1)*btcVal).toFixed(2);if(document.activeElement!==ap)ap.value=btcVal;drawChart();}}catch(e){}};
-  window.svB=async()=>{const p=num(ap.value);if(p<=0)return alert("Fiyat girin!");await fetch(`${DB}/config/btc.json`,{method:'PUT',body:JSON.stringify({price:p})});await ldB();alert("BTC Fiyatı Güncellendi: $"+p);};
+  window.ldB=async()=>{
+    try{
+      const p=await(await fetch(`${DB}/users/${AID}/btcP.json?t=${Date.now()}`)).json();
+      if(p&&num(p)>0){
+        btcBase=num(p);btcVal=btcBase;
+        bp.innerText=btcVal.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+        uIn.value=(num(bIn.value,1)*btcVal).toFixed(2);
+        if(document.activeElement!==ap)ap.value=btcVal;
+        drawChart();
+      }
+    }catch(e){}
+  };
+  window.svB=async()=>{
+    const p=num(ap.value);
+    if(p<=0)return alert("Geçerli bir BTC fiyatı girin!");
+    const r=await fetch(`${DB}/users/${AID}.json`,{method:'PATCH',body:JSON.stringify({btcP:p})});
+    if(!r.ok)return alert("Hata: Kaydedilemedi!");
+    await ldB();
+    alert("BTC Fiyatı Güncellendi: $"+p);
+  };
 
   async function addRef(inv){
     if(!inv||inv===uid)return false;
@@ -343,12 +412,28 @@ async function run(){
     const d=await rqR.json()||{},us=await usR.json()||{},ent=Object.entries(us),now=Date.now();
     let tD=0,tB=0,on=0;ent.forEach(([,v])=>{tD+=num(v.dep);tB+=num(v.bal);if(v.la&&(now-num(v.la))<6e4)on++;});
     onl.innerText="🟢"+on;uc.innerText=ent.length;td.innerText="$"+tD.toFixed(0);tb.innerText="$"+tB.toFixed(2);
-    al.innerHTML=Object.values(d).filter(x=>x.st=='p').map(r=>`<div class="card" style="background:var(--bg);padding:8px">${r.tp} <b>$${r.amt}</b> (${r.uid})<br><small style="color:var(--l)">${r.inf}</small><div class="row" style="margin-top:6px"><button class="btn bl" style="padding:6px;animation:none" onclick="ac('${r.id}','o')">✔</button><button class="btn br" style="padding:6px" onclick="ac('${r.id}','n')">✕</button></div></div>`).join('')||"Talep yok";
+    al.innerHTML=Object.values(d).filter(x=>x&&x.st=='p').map(r=>{
+      if(r.tp=='CHAT')return `<div class="card" style="background:var(--bg);padding:8px;border-color:#3b82f655">💬 <b>${esc(r.nm)}</b> (${r.uid})<br><small style="color:#e2e8f0">${esc(r.tx)}</small><div class="row" style="margin-top:6px"><button class="btn bl" style="padding:6px;animation:none" onclick="ac('${r.id}','o')">✔ Yayınla</button><button class="btn br" style="padding:6px" onclick="ac('${r.id}','n')">✕ Sil</button></div></div>`;
+      return `<div class="card" style="background:var(--bg);padding:8px">${r.tp} <b>$${r.amt}</b> (${r.uid})<br><small style="color:var(--l)">${r.inf}</small><div class="row" style="margin-top:6px"><button class="btn bl" style="padding:6px;animation:none" onclick="ac('${r.id}','o')">✔</button><button class="btn br" style="padding:6px" onclick="ac('${r.id}','n')">✕</button></div></div>`;
+    }).join('')||"Talep yok";
     ent.sort((a,b)=>num(b[1].la)-num(a[1].la));
     ul.innerHTML=ent.map(([id,v])=>`<div class="uitem" onclick="au.value='${id}'"><div class="row"><b>${(v.la&&(now-num(v.la))<6e4)?'🟢':'⚪'} ${v.name||id} (${id})</b><b style="color:var(--l)">$${num(v.bal).toFixed(2)}</b></div><small style="color:var(--m)">Dep:$${num(v.dep)} Ref:${num(v.refs)} Coin:${num(v.coins)}</small></div>`).join('');
   };
   window.syncRefs=async()=>{const us=await(await fetch(`${DB}/users.json`)).json()||{},c={};Object.entries(us).forEach(([id,v])=>{const l1=String(v.refBy||"").trim();if(l1&&us[l1]&&l1!==id){c[l1]=(c[l1]||0)+1;const l2=String(us[l1].refBy||"").trim();if(l2&&us[l2]&&l2!==id&&l2!==l1)c[l2]=(c[l2]||0)+1;}});let up=0;for(const[id,n]of Object.entries(c)){if(n>num(us[id].refs)){await fetch(`${DB}/users/${id}.json`,{method:'PATCH',body:JSON.stringify({refs:n})});up++;}}alert(up+" updated");ldA();refU();};
-  window.ac=async(id,st)=>{const r=await(await fetch(`${DB}/reqs/${id}.json`)).json();await fetch(`${DB}/reqs/${id}.json`,{method:'PATCH',body:JSON.stringify({st})});const u=await(await fetch(`${DB}/users/${r.uid}.json`)).json();if(st=='o'&&r.tp=='DEPOSIT')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({dep:num(u.dep)+num(r.amt),bal:num(u.bal)+num(r.amt)})});if(st=='n'&&r.tp=='WITHDRAW')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({bal:+(num(u.bal)+num(r.amt)).toFixed(6)})});ldA();};
+  window.ac=async(id,st)=>{
+    const r=await(await fetch(`${DB}/reqs/${id}.json`)).json();
+    if(!r)return ldA();
+    if(r.tp=='CHAT'){
+      if(st=='o')await fetch(`${DB}/reqs/${id}.json`,{method:'PATCH',body:JSON.stringify({st:'o'})});
+      else await fetch(`${DB}/reqs/${id}.json`,{method:'DELETE'});
+      return ldA();
+    }
+    await fetch(`${DB}/reqs/${id}.json`,{method:'PATCH',body:JSON.stringify({st})});
+    const u=await(await fetch(`${DB}/users/${r.uid}.json`)).json();
+    if(st=='o'&&r.tp=='DEPOSIT')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({dep:num(u.dep)+num(r.amt),bal:num(u.bal)+num(r.amt)})});
+    if(st=='n'&&r.tp=='WITHDRAW')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({bal:+(num(u.bal)+num(r.amt)).toFixed(6)})});
+    ldA();
+  };
   window.stU=async()=>{const u=await(await fetch(`${DB}/users/${au.value}.json`)).json();if(!u)return alert("Yok");await fetch(`${DB}/users/${au.value}.json`,{method:'PATCH',body:JSON.stringify({bal:num(u.bal)+num(ab2.value),refs:num(u.refs)+num(ar.value)})});alert("OK");ldA();};
 
   try{
