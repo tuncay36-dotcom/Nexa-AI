@@ -274,7 +274,6 @@ input{width:100%;padding:12px;border-radius:11px;background:rgba(7,13,25,0.85);b
   <div class="card">
     <div class="row" style="margin-bottom:10px"><b>👑 Admin Panel</b><button class="btn bd" style="flex:0;padding:8px 12px" onclick="ldA()">🔄</button></div>
     
-    <!-- BTC FİYAT DÜZENLEME ALANI -->
     <div style="background:rgba(7,13,25,0.85);padding:10px;border-radius:12px;border:1px solid rgba(163,230,53,0.3);margin-bottom:12px">
       <b style="font-size:13px;color:var(--l)">📈 BTC Fiyat & Grafik Yönetimi</b>
       <div class="row" style="margin-top:4px">
@@ -328,9 +327,9 @@ input{width:100%;padding:12px;border-radius:11px;background:rgba(7,13,25,0.85);b
   <div class="nb" id="nb-wl" onclick="go('wl',this)"><span class="ic">👤</span><span data-i18n="navAccount">Hesap</span></div>
 </div>
 
+<script src="https://telegram.org"></script>
 <script>
-const sdk=document.createElement('script');sdk.src="https://telegram.org"+"/js/telegram-web-app.js";document.head.appendChild(sdk);
-const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com",BOT="NexaAIpulse_bot",APP="app",ADMIN="tuncay3615";
+const DB="https://firebaseio.com",BOT="NexaAIpulse_bot",APP="app",ADMIN="tuncay3615";
 let s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,la:Date.now(),refBy:"",name:""};
 let curLang="tr";
 
@@ -486,11 +485,11 @@ async function run(){
   if(u?.photo_url){uav.innerHTML=`<img src="${u.photo_url}">`;}else{uav.innerText=uname.charAt(0).toUpperCase();}
   const isA=String(u?.username||"").toLowerCase()===ADMIN;
   if(isA){lv.innerText="👑 Admin";lv.onclick=()=>go('ad');}
-  window.rl="https://"+"t.me/"+BOT+"/"+APP+"?startapp=ref_"+uid;rb.innerText=rl;
+  window.rl="https://t.me"+BOT+"/"+APP+"?startapp=ref_"+uid;rb.innerText=rl;
   const sp=getRef(tg);
 
   window.cp=x=>{hap();if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>alert("Copied!"));else{const e=document.createElement('textarea');e.value=x;document.body.appendChild(e);e.select();document.execCommand('copy');document.body.removeChild(e);alert("Copied!");}};
-  window.sh=()=>{hap();const url="https://"+"t.me/share/url?url="+encodeURIComponent(rl)+"&text="+encodeURIComponent("Join NexaAI!");if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');};
+  window.sh=()=>{hap();const url="https://t.me"+encodeURIComponent(rl)+"&text="+encodeURIComponent("Join NexaAI!");if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');};
   window.go=(i,e)=>{hap();document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+i).classList.add('on');if(e)e.classList.add('on');if(i=='ad')ldA();else{refU();ldBtc();}};
 
   const spd=()=>0.0144*(1+num(s.refs,0)*0.2);
@@ -595,4 +594,12 @@ async function run(){
     alert(up+" üye güncellendi.");ldA();refU();
   };
 
-  window.ac=async(id,st)=>{const r=await(await fetch(`${DB}/reqs/${id}.json`)).json();
+  window.ac=async(id,st)=>{
+    const r=await(await fetch(`${DB}/reqs/${id}.json`)).json();
+    await fetch(`${DB}/reqs/${id}.json`,{method:'PATCH',body:JSON.stringify({st})});
+    const u=await(await fetch(`${DB}/users/${r.uid}.json`)).json();
+    if(st=='o'&&r.tp=='DEPOSIT')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({dep:num(u.dep)+num(r.amt),bal:num(u.bal)+num(r.amt)})});
+    if(st=='n'&&r.tp=='WITHDRAW')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({bal:+(num(u.bal)+num(r.amt)).toFixed(6)})});
+    ldA();
+  };
+  window.stU=async()=>{const u=await(await fetch(`${DB}/users/${au.value}.json`)).json();if(!u)return alert("Yok");await fetch(`${DB}/users/${au.value}.json`,{method:'
