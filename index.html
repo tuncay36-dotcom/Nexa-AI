@@ -7,30 +7,50 @@
 <style>
 :root{--bg:#070d19;--c:#111c33;--in:#1e293b;--l:#a3e635;--b:#3b82f6;--m:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
-body{background:radial-gradient(circle at 50% -10%,#172b56,#070d19 55%);color:#fff;padding:12px 14px 90px;user-select:none;font-size:15px}
+body{background:radial-gradient(circle at 50% -10%,#172b56,#070d19 55%);color:#fff;padding:12px 14px 92px;user-select:none;font-size:15px;overflow-x:hidden}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.pill{background:linear-gradient(135deg,#a3e635,#65a30d);color:#052e16;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:900;cursor:pointer}
-.tab{display:none}.tab.on{display:block}
-.card{background:linear-gradient(160deg,#182644,#0d1629);border:1px solid #ffffff15;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 20px #00000055}
-.big{font-family:monospace;font-size:35px;font-weight:900;margin:8px 0 12px}
-.btn{border:none;padding:12px;border-radius:12px;font-weight:800;font-size:14px;flex:1;cursor:pointer}
-.bl{background:linear-gradient(135deg,#bef264,#84cc16);color:#052e16}.bb{background:linear-gradient(135deg,#60a5fa,#2563eb);color:#fff}.bd{background:var(--in);color:#fff}.br{background:#ef4444;color:#fff}
-.lk{background:#1e293b!important;color:#64748b!important}
+.pill{background:linear-gradient(135deg,#a3e635,#65a30d);color:#052e16;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:900;cursor:pointer;transition:transform .15s}
+.pill:active{transform:scale(.92)}
+.tab{display:none}.tab.on{display:block;animation:popIn .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes glow{0%,100%{box-shadow:0 0 10px #a3e63544}50%{box-shadow:0 0 22px #a3e63599}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes fly{0%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-50px) scale(1.25)}}
+
+.card{background:linear-gradient(160deg,#182644,#0d1629);border:1px solid #ffffff15;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 20px #00000055;transition:transform .15s}
+.card:active{transform:scale(.99)}
+.big{font-family:monospace;font-size:35px;font-weight:900;margin:8px 0 12px;text-shadow:0 0 18px #a3e63533}
+.btn{border:none;padding:12px;border-radius:12px;font-weight:800;font-size:14px;flex:1;cursor:pointer;transition:transform .12s,filter .15s}
+.btn:active{transform:scale(.94)}
+.bl{background:linear-gradient(135deg,#bef264,#84cc16);color:#052e16;animation:glow 2.4s infinite}
+.bb{background:linear-gradient(135deg,#60a5fa,#2563eb);color:#fff}
+.bd{background:var(--in);color:#fff}.br{background:#ef4444;color:#fff}
+.lk{background:#1e293b!important;color:#64748b!important;animation:none!important}
 .av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:900;border:2px solid #a3e63588;overflow:hidden;flex-shrink:0}
 .av img{width:100%;height:100%;object-fit:cover}
-.nav{position:fixed;bottom:0;left:0;right:0;background:#0a101ef5;display:flex;justify-content:space-around;align-items:center;padding:8px 4px 12px;border-top:1px solid #ffffff18;z-index:50}
-.nb{font-size:11px;color:var(--m);padding:6px 8px;border-radius:12px;font-weight:700;cursor:pointer;text-align:center;min-width:54px}
-.nb.on{background:var(--l);color:#052e16}
+.bars{display:flex;align-items:flex-end;gap:4px;height:26px;margin-top:6px}
+.bars span{flex:1;background:linear-gradient(to top,#10b981,#a3e635);border-radius:3px 3px 0 0;transition:height .4s}
+.cbars{display:flex;align-items:flex-end;gap:3px;height:52px;margin-top:10px;background:#070d19;padding:6px;border-radius:10px}
+.cbars div{flex:1;background:linear-gradient(to top,#3b82f6,#a3e635);border-radius:2px}
+.tf{background:#1e293b;color:#94a3b8;border:none;padding:5px 9px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer;transition:all .2s}
+.tf.on{background:var(--l);color:#052e16;transform:scale(1.06)}
+
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0a101ef5;backdrop-filter:blur(10px);display:flex;justify-content:space-around;align-items:center;padding:8px 4px 12px;border-top:1px solid #ffffff18;z-index:50}
+.nb{font-size:11px;color:var(--m);padding:6px 8px;border-radius:12px;font-weight:700;cursor:pointer;text-align:center;min-width:54px;transition:all .22s cubic-bezier(.2,.8,.2,1)}
+.nb:active{transform:scale(.88)}
+.nb.on{background:var(--l);color:#052e16;transform:translateY(-3px);box-shadow:0 4px 14px #a3e63555}
 .nbc{margin-top:-16px;background:#1e293b;border:2px solid #334155;border-radius:50%;width:54px;height:54px;display:flex;flex-direction:column;justify-content:center}
-.nbc.on{background:var(--l);color:#052e16;border-color:#ecfccb}
+.nbc.on{background:var(--l);color:#052e16;border-color:#ecfccb;transform:translateY(-4px) scale(1.06)}
 .adr{background:var(--bg);padding:10px;border-radius:10px;font-family:monospace;font-size:13px;color:var(--l);word-break:break-all;margin:8px 0;border:1px dashed #a3e63555}
 input,select{padding:11px;border-radius:10px;background:var(--bg);border:1px solid #334155;color:#fff;margin:5px 0;font-size:14px}
 input{width:100%}
 .ulist{max-height:220px;overflow-y:auto;margin-top:8px}
 .uitem{background:var(--bg);padding:10px;border-radius:10px;margin-bottom:6px;font-size:13px;cursor:pointer;border:1px solid #1e293b}
-.promo{background:linear-gradient(135deg,#15803d,#22c55e);border-radius:15px;padding:12px 14px;cursor:pointer}
-.mbg{display:none;position:fixed;inset:0;background:#000000cc;z-index:99;align-items:flex-end}.mbg.on{display:flex}
+.promo{background:linear-gradient(135deg,#15803d,#22c55e);border-radius:15px;padding:12px 14px;cursor:pointer;transition:transform .15s}
+.promo:active{transform:scale(.97)}
+.mbg{display:none;position:fixed;inset:0;background:#000000cc;z-index:99;align-items:flex-end}.mbg.on{display:flex;animation:popIn .2s}
 .mdl{background:#111c33;width:100%;border-radius:20px 20px 0 0;padding:18px;border-top:1px solid #a3e63555}
+.fly{position:fixed;left:50%;top:42%;color:#a3e635;font-weight:900;font-size:22px;pointer-events:none;z-index:200;text-shadow:0 2px 10px #000;animation:fly 1s forwards}
 </style>
 </head>
 <body>
@@ -54,32 +74,48 @@ input{width:100%}
     <div class="big">$<span id="ci">0</span>.<span style="color:var(--m)" id="cd">000000000</span></div>
     <div class="row"><button class="btn bl" onclick="clm()">💰 <span data-k="cl">Claim</span></button><button class="btn bd" onclick="om(1)">❓ <span data-k="hw">Calc</span></button></div>
   </div>
-  <div class="row" style="margin-bottom:12px">
-    <div class="card" style="flex:1;margin:0;background:linear-gradient(145deg,#2a2315,#111c33)" onclick="gft()"><div class="row"><span style="color:#fcd34d;font-size:13px" data-k="cn">Coins</span><span>🎁</span></div><div style="font-size:22px;font-weight:900;margin-top:4px" id="cv">0</div></div>
-    <div class="card" style="flex:1;margin:0;background:linear-gradient(145deg,#0f292a,#111c33)" onclick="om(1)"><div class="row"><span style="color:#6ee7b7;font-size:13px">USDT</span><span>₮</span></div><div style="font-size:22px;font-weight:900;color:var(--l);margin-top:4px">$<span id="uv">0.00</span></div></div>
+  <div class="row" style="align-items:stretch;margin-bottom:12px">
+    <div class="card" style="flex:1;margin:0;background:linear-gradient(145deg,#2a2315,#111c33);display:flex;flex-direction:column;justify-content:space-between" onclick="gft()">
+      <div class="row"><span style="color:#fcd34d;font-size:13px;font-weight:700" data-k="cn">Coins</span><span style="font-size:20px">🎁</span></div>
+      <div><div style="font-size:23px;font-weight:900;margin-top:4px" id="cv">0</div><small style="color:#fbbf24;font-size:11px">24h Box ↗</small></div>
+    </div>
+    <div class="card" style="flex:1;margin:0;background:linear-gradient(145deg,#0f292a,#111c33);display:flex;flex-direction:column;justify-content:space-between" onclick="om(1)">
+      <div class="row"><span style="color:#6ee7b7;font-size:13px;font-weight:700">USDT</span><span style="color:#34d399;font-weight:900">₮</span></div>
+      <div>
+        <div style="font-size:23px;font-weight:900;color:var(--l);margin-top:4px">$<span id="uv">0.00</span></div>
+        <div class="bars"><span style="height:35%"></span><span style="height:60%"></span><span style="height:45%"></span><span style="height:78%"></span><span style="height:65%"></span><span style="height:100%"></span></div>
+      </div>
+    </div>
   </div>
-  <div class="row" style="margin-bottom:12px"><button class="btn bb" onclick="go('wl',nb4)">⬆️ <span data-k="dp">Deposit</span></button><button class="btn bl" onclick="go('wl',nb4)">⬇️ <span data-k="wd">Withdraw</span></button></div>
+  <div class="row" style="margin-bottom:12px"><button class="btn bb" onclick="go('wl',nb4)">⬆️ <span data-k="dp">Deposit</span></button><button class="btn bl" style="animation:none" onclick="go('wl',nb4)">⬇️ <span data-k="wd">Withdraw</span></button></div>
   <div class="promo row" onclick="go('fr',nb2)"><div><b data-k="pr">+20% Speed Bonus</b><div style="font-size:12px;color:#dcfce7" data-k="prd">Invite friends & boost income!</div></div><span style="font-size:24px">🚀</span></div>
 </div>
 
 <div id="t-tr" class="tab">
+  <div class="row" style="margin-bottom:10px">
+    <div class="card" style="flex:1;margin:0;padding:11px"><small style="color:var(--m)">Win Rate</small><div style="font-size:19px;font-weight:900;color:#4ade80">78.42%</div></div>
+    <div class="card" style="flex:1;margin:0;padding:11px"><small style="color:var(--m)">AI Pair</small><div style="font-size:19px;font-weight:900;color:#60a5fa">BTC/USDT</div></div>
+  </div>
   <div class="card">
-    <div class="row" style="margin-bottom:8px">
-      <div><b>BTC/USDT • AI Bot</b><div style="font-size:22px;font-weight:900">$<span id="bp">94,820</span> <span id="bc" style="color:#4ade80;font-size:14px">+3.68%</span></div></div>
-      <div class="row" style="gap:4px"><button class="btn bd" style="padding:5px 8px;font-size:11px" onclick="tf(0)">1D</button><button class="btn bd" style="padding:5px 8px;font-size:11px" onclick="tf(1)">7D</button><button class="btn bd" style="padding:5px 8px;font-size:11px" onclick="tf(2)">30D</button></div>
+    <div class="row" style="margin-bottom:10px">
+      <div><b>BTC/USDT • GRID Bot</b><div style="font-size:22px;font-weight:900">$<span id="bp">94,820</span> <span id="bc" style="color:#4ade80;font-size:14px">+3.68%</span></div></div>
+      <div class="row" style="gap:4px"><button class="tf on" onclick="tf(0,this)">1D</button><button class="tf" onclick="tf(1,this)">7D</button><button class="tf" onclick="tf(2,this)">30D</button></div>
     </div>
-    <svg viewBox="0 0 300 130" style="width:100%;height:140px;background:#070d19;border-radius:10px">
-      <polyline id="gl" fill="none" stroke="#a3e635" stroke-width="2.5" points="10,110 50,80 90,95 130,50 170,70 210,35 250,45 290,20"/>
-      <circle cx="50" cy="80" r="4" fill="#ef4444"/><circle cx="90" cy="95" r="4" fill="#22c55e"/><circle cx="130" cy="50" r="4" fill="#ef4444"/><circle cx="210" cy="35" r="4" fill="#22c55e"/>
+    <svg viewBox="0 0 300 135" style="width:100%;height:150px;background:#070d19;border-radius:12px;padding:4px">
+      <line x1="0" y1="30" x2="300" y2="30" stroke="#1e293b" stroke-dasharray="3"/>
+      <line x1="0" y1="70" x2="300" y2="70" stroke="#1e293b" stroke-dasharray="3"/>
+      <line x1="0" y1="110" x2="300" y2="110" stroke="#1e293b" stroke-dasharray="3"/>
+      <polyline id="gl" fill="none" stroke="#a3e635" stroke-width="2.5" points="10,115 50,82 90,98 130,52 170,72 210,36 250,48 290,18"/>
+      <g id="gp"><circle cx="50" cy="82" r="4.5" fill="#ef4444"/><circle cx="90" cy="98" r="4.5" fill="#22c55e"/><circle cx="130" cy="52" r="4.5" fill="#ef4444"/><circle cx="170" cy="72" r="4.5" fill="#22c55e"/><circle cx="210" cy="36" r="4.5" fill="#ef4444"/><circle cx="290" cy="18" r="4.5" fill="#22c55e"/></g>
     </svg>
   </div>
 </div>
 
 <div id="t-gf" class="tab">
-  <div class="card" style="text-align:center;padding:24px 14px">
-    <div style="font-size:54px">🎁</div>
-    <b style="font-size:18px;color:#fcd34d" data-k="gb">Daily Lucky Box</b>
-    <p style="font-size:13px;color:var(--m);margin:8px 0 14px">+$0.05 USDT & +25 Coins / 24h</p>
+  <div class="card" style="text-align:center;padding:24px 14px;background:linear-gradient(160deg,#3b1d5e,#111c33)">
+    <div style="font-size:58px;animation:pulse 1.8s infinite">🎁</div>
+    <b style="font-size:19px;color:#fcd34d;display:block;margin-top:8px" data-k="gb">Daily Lucky Box</b>
+    <p style="font-size:13px;color:#e2e8f0;margin:8px 0 16px">+$0.05 USDT & +25 Coins / 24h</p>
     <button class="btn bl" style="width:100%" onclick="gft()" data-k="op">Open Box</button>
   </div>
 </div>
@@ -108,7 +144,7 @@ input{width:100%}
   <div class="card">
     <div class="row" style="margin-bottom:8px"><b>👑 Admin</b><button class="btn bd" style="flex:0;padding:6px 12px" onclick="ldA()">🔄</button></div>
     <div class="row"><input type="number" id="ap" placeholder="BTC Price"><input id="ac2" placeholder="+3.68%"></div>
-    <button class="btn bl" style="width:100%;padding:8px;margin-bottom:10px" onclick="svB()">💾 BTC Update</button>
+    <button class="btn bl" style="width:100%;padding:8px;margin-bottom:10px;animation:none" onclick="svB()">💾 BTC Update</button>
     <div class="row" style="margin-bottom:10px">
       <div style="flex:1;background:var(--bg);padding:6px;border-radius:8px;text-align:center"><small>ON</small><div id="onl">0</div></div>
       <div style="flex:1;background:var(--bg);padding:6px;border-radius:8px;text-align:center"><small>USER</small><div id="uc">0</div></div>
@@ -131,6 +167,7 @@ input{width:100%}
       <div class="card" style="flex:1;margin:0;text-align:center"><small>30D</small><div style="color:var(--l);font-weight:900" id="ct">$18.10</div></div>
       <div class="card" style="flex:1;margin:0;text-align:center"><small>PROFIT</small><div style="color:#60a5fa;font-weight:900" id="cf">+$8.10</div></div>
     </div>
+    <div class="cbars" id="cb"></div>
   </div>
 </div>
 
@@ -153,12 +190,14 @@ const T={
   es:{on:"en línea",cl:"Reclamar",hw:"Calc",cn:"Monedas",dp:"Depositar",wd:"Retirar",pr:"+20% Bono",prd:"¡Invita amigos!",gb:"Caja Diaria",op:"Abrir",iv:"Invitar Amigos",cp:"Copiar",in:"Invitar",rw:"Premios (2 Niveles)",lk:"¡Depósito mínimo de $10 para retirar!",tr:"Trading",fr:"Amigos",gf:"Regalos",ac:"Cuenta"},
   ar:{on:"متصل",cl:"جمع",hw:"حاسبة",cn:"عملات",dp:"إيداع",wd:"سحب",pr:"+20% مكافأة",prd:"ادعُ أصدقاءك!",gb:"صندوق اليوم",op:"افتح",iv:"دعوة الأصدقاء",cp:"نسخ",in:"دعوة",rw:"المكافآت",lk:"مطلوب إيداع 10$ للسحب!",tr:"تداول",fr:"أصدقاء",gf:"هدايا",ac:"حساب"}
 };
+const vib=()=>{try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light');}catch(e){}};
+const fly=t=>{const d=document.createElement('div');d.className='fly';d.innerText=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1000);};
 window.sl=l=>{if(!T[l])l="en";lg=l;ls.value=l;document.body.dir=l=="ar"?"rtl":"ltr";document.querySelectorAll('[data-k]').forEach(e=>{let k=e.getAttribute('data-k');if(T[l][k])e.innerText=T[l][k];});};
 const num=(v,d=0)=>{const n=Number(v);return Number.isFinite(n)?n:d;};
 const clean=d=>({bal:num(d?.bal),coins:num(d?.coins),refs:num(d?.refs),dep:num(d?.dep),lc:num(d?.lc,Date.now()),lg:num(d?.lg),la:num(d?.la,Date.now()),refBy:String(d?.refBy||""),name:String(d?.name||"")});
-window.om=x=>{m1.classList.toggle('on',!!x);if(x)uc2();};
-window.uc2=()=>{let v=Math.max(0,num(ci2.value,10)),p=v*0.81;ct.innerText="$"+(v+p).toFixed(2);cf.innerText="+$"+p.toFixed(2);};
-window.tf=i=>{const P=["10,110 50,80 90,95 130,50 170,70 210,35 250,45 290,20","10,120 60,90 120,100 180,60 240,40 290,15","10,125 80,105 150,85 220,50 290,10"];gl.setAttribute('points',P[i]||P[0]);};
+window.om=x=>{vib();m1.classList.toggle('on',!!x);if(x)uc2();};
+window.uc2=()=>{let v=Math.max(0,num(ci2.value,10)),p=v*0.81;ct.innerText="$"+(v+p).toFixed(2);cf.innerText="+$"+p.toFixed(2);let h="";for(let i=1;i<=20;i++)h+=`<div style="height:${15+i*4}%"></div>`;cb.innerHTML=h;};
+window.tf=(i,b)=>{vib();document.querySelectorAll('.tf').forEach(x=>x.classList.remove('on'));if(b)b.classList.add('on');const P=["10,115 50,82 90,98 130,52 170,72 210,36 250,48 290,18","10,122 60,92 120,104 180,62 240,42 290,14","10,126 80,105 150,84 220,48 290,10"];gl.setAttribute('points',P[i]||P[0]);};
 function getRef(tg){let r=tg?.initDataUnsafe?.start_param||"";if(!r&&tg?.initData){try{r=new URLSearchParams(tg.initData).get("start_param")||""}catch(e){}}if(!r){const p=new URLSearchParams(location.search);r=p.get("tgWebAppStartParam")||p.get("startapp")||p.get("ref")||""}return String(r).replace(/^ref_/i,"").trim();}
 
 async function run(){
@@ -173,9 +212,9 @@ async function run(){
   window.rl="https://"+"t.me/"+BOT+"/"+APP+"?startapp=ref_"+uid;rb.innerText=rl;
   const sp=getRef(tg);
 
-  window.cp=x=>{if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>alert("Copied!"));};
-  window.sh=()=>{const url="https://"+"t.me/share/url?url="+encodeURIComponent(rl)+"&text="+encodeURIComponent("Join NexaAI!");if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');};
-  window.go=(i,e)=>{document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+i).classList.add('on');if(e)e.classList.add('on');if(i=='ad')ldA();else{refU();ldB();}};
+  window.cp=x=>{vib();if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>alert("Copied!"));};
+  window.sh=()=>{vib();const url="https://"+"t.me/share/url?url="+encodeURIComponent(rl)+"&text="+encodeURIComponent("Join NexaAI!");if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');};
+  window.go=(i,e)=>{vib();document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+i).classList.add('on');if(e)e.classList.add('on');if(i=='ad')ldA();else{refU();ldB();}};
 
   const spd=()=>0.0144*(1+num(s.refs)*0.2);
   setInterval(()=>{const p=(Math.max(0,Date.now()-num(s.lc,Date.now()))/36e5*spd()).toFixed(9).split('.');ci.innerText=p[0];cd.innerText=p[1];},100);
@@ -189,7 +228,7 @@ async function run(){
     if(!isA)lv.innerText="★ Level "+(1+Math.floor((num(s.refs)+num(s.dep))/2));
   };
 
-  window.ldB=async()=>{try{const c=await(await fetch(`${DB}/config/btc.json`)).json();if(c?.price){bp.innerText=Number(c.price).toLocaleString();if(window.ap)ap.value=c.price;}if(c?.chg){bc.innerText=c.chg;if(window.ac2)ac2.value=c.chg;}}catch(e){}};
+  window.ldB=async()=>{try{const c=await(await fetch(`${DB}/config/btc.json`)).json();if(c?.price){bp.innerText=Number(c.price).toLocaleString();if(window.ap)ap.value=c.price;}if(c?.chg){bc.innerText=c.chg;bc.style.color=String(c.chg).includes('-')?'#ef4444':'#4ade80';if(window.ac2)ac2.value=c.chg;}}catch(e){}};
   window.svB=async()=>{await fetch(`${DB}/config/btc.json`,{method:'PUT',body:JSON.stringify({price:num(ap.value,94820),chg:ac2.value||"+3.68%"})});ldB();alert("OK");};
 
   async function addRef(inv){
@@ -202,16 +241,16 @@ async function run(){
   }
 
   window.refU=async()=>{try{const d=await(await fetch(`${DB}/users/${uid}.json`)).json();if(d){s=clean(d);ui();}}catch(e){}};
-  window.clm=async()=>{await refU();const m=Math.max(0,Date.now()-num(s.lc,Date.now()))/36e5*spd();if(m<1e-6)return;s.bal=+(num(s.bal)+m).toFixed(6);s.lc=Date.now();ui();await sv();};
-  window.gft=async()=>{if(Date.now()-num(s.lg)<864e5)return alert("Wait 24h");await refU();s.bal=+(num(s.bal)+0.05).toFixed(6);s.coins=num(s.coins)+25;s.lg=Date.now();ui();await sv();alert("+$0.05!");};
-  window.rq=async(tp)=>{await refU();const amt=num(tp=='DEPOSIT'?da.value:wm.value),inf=tp=='DEPOSIT'?'Deposit':wa.value;if(tp=='DEPOSIT'&&amt<10)return alert("Min 10");if(tp=='WITHDRAW'){if(num(s.dep)<10)return alert(T[lg].lk);if(amt<=0||amt>num(s.bal)||!inf)return alert("Error");s.bal=+(num(s.bal)-amt).toFixed(6);}const id="r"+Date.now();await fetch(`${DB}/reqs/${id}.json`,{method:'PUT',body:JSON.stringify({id,tp,uid,amt,inf,st:'p'})});ui();await sv();alert("OK");};
+  window.clm=async()=>{vib();await refU();const m=Math.max(0,Date.now()-num(s.lc,Date.now()))/36e5*spd();if(m<1e-6)return;s.bal=+(num(s.bal)+m).toFixed(6);s.lc=Date.now();fly("+$"+m.toFixed(5));ui();await sv();};
+  window.gft=async()=>{vib();if(Date.now()-num(s.lg)<864e5)return alert("Wait 24h");await refU();s.bal=+(num(s.bal)+0.05).toFixed(6);s.coins=num(s.coins)+25;s.lg=Date.now();fly("+$0.05 & +25 Coin!");ui();await sv();alert("+$0.05!");};
+  window.rq=async(tp)=>{vib();await refU();const amt=num(tp=='DEPOSIT'?da.value:wm.value),inf=tp=='DEPOSIT'?'Deposit':wa.value;if(tp=='DEPOSIT'&&amt<10)return alert("Min 10");if(tp=='WITHDRAW'){if(num(s.dep)<10)return alert(T[lg].lk);if(amt<=0||amt>num(s.bal)||!inf)return alert("Error");s.bal=+(num(s.bal)-amt).toFixed(6);}const id="r"+Date.now();await fetch(`${DB}/reqs/${id}.json`,{method:'PUT',body:JSON.stringify({id,tp,uid,amt,inf,st:'p'})});ui();await sv();alert("OK");};
 
   window.ldA=async()=>{
     ldB();const [rqR,usR]=await Promise.all([fetch(`${DB}/reqs.json`),fetch(`${DB}/users.json`)]);
     const d=await rqR.json()||{},us=await usR.json()||{},ent=Object.entries(us),now=Date.now();
     let tD=0,tB=0,on=0;ent.forEach(([,v])=>{tD+=num(v.dep);tB+=num(v.bal);if(v.la&&(now-num(v.la))<6e4)on++;});
     onl.innerText="🟢"+on;uc.innerText=ent.length;td.innerText="$"+tD.toFixed(0);tb.innerText="$"+tB.toFixed(2);
-    al.innerHTML=Object.values(d).filter(x=>x.st=='p').map(r=>`<div class="card" style="background:var(--bg);padding:8px">${r.tp} <b>$${r.amt}</b> (${r.uid})<br><small>${r.inf}</small><div class="row" style="margin-top:6px"><button class="btn bl" style="padding:6px" onclick="ac('${r.id}','o')">✔</button><button class="btn br" style="padding:6px" onclick="ac('${r.id}','n')">✕</button></div></div>`).join('')||"Talep yok";
+    al.innerHTML=Object.values(d).filter(x=>x.st=='p').map(r=>`<div class="card" style="background:var(--bg);padding:8px">${r.tp} <b>$${r.amt}</b> (${r.uid})<br><small>${r.inf}</small><div class="row" style="margin-top:6px"><button class="btn bl" style="padding:6px;animation:none" onclick="ac('${r.id}','o')">✔</button><button class="btn br" style="padding:6px" onclick="ac('${r.id}','n')">✕</button></div></div>`).join('')||"Talep yok";
     ent.sort((a,b)=>num(b[1].la)-num(a[1].la));
     ul.innerHTML=ent.map(([id,v])=>`<div class="uitem" onclick="au.value='${id}'"><div class="row"><b>${(v.la&&(now-num(v.la))<6e4)?'🟢':'⚪'} ${v.name||id} (${id})</b><b style="color:var(--l)">$${num(v.bal).toFixed(2)}</b></div><small style="color:var(--m)">Dep:$${num(v.dep)} Ref:${num(v.refs)} Coin:${num(v.coins)}</small></div>`).join('');
   };
