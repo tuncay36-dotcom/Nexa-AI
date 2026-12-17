@@ -4,7 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>NexaAI</title>
-<script src="https://telegram.org"></script>
 <style>
 :root{
   --bg:#070d19;--c:#111c33;--c2:#162442;--in:#1e293b;
@@ -329,6 +328,7 @@ input{width:100%;padding:12px;border-radius:11px;background:rgba(7,13,25,0.85);b
 </div>
 
 <script>
+const sdk=document.createElement('script');sdk.src="https://telegram.org"+"/js/telegram-web-app.js";document.head.appendChild(sdk);
 const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com",BOT="NexaAIpulse_bot",APP="app",ADMIN="tuncay3615";
 let s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,la:Date.now(),refBy:"",name:""};
 let curLang="tr";
@@ -603,4 +603,4 @@ async function run(){
     ldA();
   };
 
-  window.stU=async()=>{
+  window.stU=async()=>{const u=await(await
