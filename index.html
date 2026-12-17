@@ -79,7 +79,20 @@ input{width:100%;padding:12px;border-radius:9px;background:var(--bg);border:1px 
 <script>
 const sdk=document.createElement('script');sdk.src="https://telegram.org"+"/js/telegram-web-app.js";document.head.appendChild(sdk);
 const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com",BOT="NexaAIpulse_bot",APP="app",ADMIN="tuncay3615";
-let s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,la:Date.now(),refBy:""};
+let s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,la:Date.now(),refBy:"",name:""};
+
+const num=(v,def=0)=>{const n=Number(v);return Number.isFinite(n)?n:def;};
+const clean=d=>({
+  bal:num(d?.bal,0),
+  coins:num(d?.coins,0),
+  refs:num(d?.refs,0),
+  dep:num(d?.dep,0),
+  lc:num(d?.lc,Date.now()),
+  lg:num(d?.lg,0),
+  la:num(d?.la,Date.now()),
+  refBy:String(d?.refBy||""),
+  name:String(d?.name||"")
+});
 
 function getRef(tg){
   let r=tg?.initDataUnsafe?.start_param||"";
@@ -91,7 +104,8 @@ function getRef(tg){
 async function run(){
   const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();}
   const u=tg?.initDataUnsafe?.user,uid=String(u?.id||localStorage.getItem('id')||Math.floor(1e5+Math.random()*9e5));
-  localStorage.setItem('id',uid);un.innerText=(u?.first_name||"Member")+" • "+uid;
+  const uname=u?.first_name||"Member";
+  localStorage.setItem('id',uid);un.innerText=uname+" • "+uid;
   const isA=String(u?.username||"").toLowerCase()===ADMIN;
   if(isA){lv.innerText="👑 Admin";lv.onclick=()=>go('ad');}
   window.rl="https://"+"t.me/"+BOT+"/"+APP+"?startapp=ref_"+uid;rb.innerText=rl;
@@ -101,53 +115,69 @@ async function run(){
   window.sh=()=>{const url="https://"+"t.me/share/url?url="+encodeURIComponent(rl)+"&text="+encodeURIComponent("Join NexaAI!");if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');};
   window.go=(i,e)=>{document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+i).classList.add('on');if(e)e.classList.add('on');if(i=='ad')ldA();else refU();};
 
-  const spd=()=>0.0144*(1+(s.refs||0)*0.2);
-  setInterval(()=>{const p=(((Date.now()-s.lc)/36e5)*spd()).toFixed(9).split('.');ci.innerText=p[0];cd.innerText=p[1];},100);
-  const ping=()=>fetch(`${DB}/users/${uid}.json`,{method:'PATCH',body:JSON.stringify({la:Date.now()})}).catch(()=>{});
-  const sv=()=>fetch(`${DB}/users/${uid}.json`,{method:'PATCH',body:JSON.stringify({bal:s.bal,coins:s.coins,dep:s.dep,lc:s.lc,lg:s.lg,la:Date.now(),refBy:s.refBy||""})});
-  const ui=()=>{hb.innerText=(s.bal||0).toFixed(4);uv.innerText=(s.bal||0).toFixed(2);cv.innerText=s.coins||0;hr.innerText="$"+spd().toFixed(4)+"/hr";ml.innerText=(2+(s.refs||0)*0.4).toFixed(1)+"x";rc.innerText=(s.refs||0)+" Invites";dp.innerText=s.dep||0;if(!isA)lv.innerText="★ Level "+(1+Math.floor(((s.refs||0)+(s.dep||0))/2));};
+  const spd=()=>0.0144*(1+num(s.refs,0)*0.2);
+  setInterval(()=>{
+    const diff=Math.max(0,Date.now()-num(s.lc,Date.now()));
+    const val=(diff/36e5)*spd();
+    const p=(Number.isFinite(val)?val:0).toFixed(9).split('.');
+    ci.innerText=p[0]||"0";
+    cd.innerText=p[1]||"000000000";
+  },100);
+
+  const ping=()=>fetch(`${DB}/users/${uid}.json`,{method:'PATCH',body:JSON.stringify({la:Date.now(),name:uname})}).catch(()=>{});
+  const sv=()=>fetch(`${DB}/users/${uid}.json`,{method:'PATCH',body:JSON.stringify({bal:num(s.bal),coins:num(s.coins),dep:num(s.dep),lc:num(s.lc,Date.now()),lg:num(s.lg),la:Date.now(),refBy:s.refBy||"",name:uname})});
+  const ui=()=>{
+    hb.innerText=num(s.bal).toFixed(4);
+    uv.innerText=num(s.bal).toFixed(2);
+    cv.innerText=num(s.coins);
+    hr.innerText="$"+spd().toFixed(4)+"/hr";
+    ml.innerText=(2+num(s.refs)*0.4).toFixed(1)+"x";
+    rc.innerText=num(s.refs)+" Invites";
+    dp.innerText=num(s.dep);
+    if(!isA)lv.innerText="★ Level "+(1+Math.floor((num(s.refs)+num(s.dep))/2));
+  };
 
   async function addRef(inv){
     if(!inv||inv===uid)return false;
     const ir=await(await fetch(`${DB}/users/${inv}.json`)).json();if(!ir)return false;
     s.refBy=inv;
-    await fetch(`${DB}/users/${inv}.json`,{method:'PATCH',body:JSON.stringify({refs:(ir.refs||0)+1,coins:(ir.coins||0)+10})});
+    await fetch(`${DB}/users/${inv}.json`,{method:'PATCH',body:JSON.stringify({refs:num(ir.refs)+1,coins:num(ir.coins)+10})});
     if(ir.refBy&&ir.refBy!==uid&&ir.refBy!==inv){
       const up=await(await fetch(`${DB}/users/${ir.refBy}.json`)).json();
-      if(up)await fetch(`${DB}/users/${ir.refBy}.json`,{method:'PATCH',body:JSON.stringify({refs:(up.refs||0)+1,coins:(up.coins||0)+5})});
+      if(up)await fetch(`${DB}/users/${ir.refBy}.json`,{method:'PATCH',body:JSON.stringify({refs:num(up.refs)+1,coins:num(up.coins)+5})});
     }
     return true;
   }
 
-  window.refU=async()=>{try{const d=await(await fetch(`${DB}/users/${uid}.json`)).json();if(d){s={...s,...d};ui();}}catch(e){}};
-  window.clm=async()=>{await refU();const m=((Date.now()-s.lc)/36e5)*spd();if(m<1e-6)return;s.bal=+(s.bal+m).toFixed(6);s.lc=Date.now();ui();await sv();};
-  window.gft=async()=>{if(Date.now()-s.lg<864e5)return alert("Wait 24h");await refU();s.bal=+(s.bal+0.05).toFixed(6);s.coins+=25;s.lg=Date.now();ui();await sv();alert("+$0.05 USDT!");};
-  window.rq=async(tp)=>{await refU();const amt=+(tp=='DEPOSIT'?da.value:wm.value),inf=tp=='DEPOSIT'?'Deposit':wa.value;if(tp=='DEPOSIT'&&amt<10)return alert("Min 10");if(tp=='WITHDRAW'&&(s.dep<10||amt<=0||amt>s.bal||!inf))return alert("Min 10 deposit or insufficient balance");if(tp=='WITHDRAW')s.bal=+(s.bal-amt).toFixed(6);const id="r"+Date.now();await fetch(`${DB}/reqs/${id}.json`,{method:'PUT',body:JSON.stringify({id,tp,uid,amt,inf,st:'p'})});ui();await sv();alert("Submitted");};
+  window.refU=async()=>{try{const d=await(await fetch(`${DB}/users/${uid}.json`)).json();if(d){s=clean(d);ui();}}catch(e){}};
+  window.clm=async()=>{await refU();const m=(Math.max(0,Date.now()-num(s.lc,Date.now()))/36e5)*spd();if(m<1e-6)return;s.bal=+(num(s.bal)+m).toFixed(6);s.lc=Date.now();ui();await sv();};
+  window.gft=async()=>{if(Date.now()-num(s.lg)<864e5)return alert("Wait 24h");await refU();s.bal=+(num(s.bal)+0.05).toFixed(6);s.coins=num(s.coins)+25;s.lg=Date.now();ui();await sv();alert("+$0.05 USDT!");};
+  window.rq=async(tp)=>{await refU();const amt=num(tp=='DEPOSIT'?da.value:wm.value),inf=tp=='DEPOSIT'?'Deposit':wa.value;if(tp=='DEPOSIT'&&amt<10)return alert("Min 10");if(tp=='WITHDRAW'&&(num(s.dep)<10||amt<=0||amt>num(s.bal)||!inf))return alert("Min 10 deposit or insufficient balance");if(tp=='WITHDRAW')s.bal=+(num(s.bal)-amt).toFixed(6);const id="r"+Date.now();await fetch(`${DB}/reqs/${id}.json`,{method:'PUT',body:JSON.stringify({id,tp,uid,amt,inf,st:'p'})});ui();await sv();alert("Submitted");};
 
   window.ldA=async()=>{
     const [rqR,usR]=await Promise.all([fetch(`${DB}/reqs.json`),fetch(`${DB}/users.json`)]);
     const d=await rqR.json()||{},us=await usR.json()||{},ent=Object.entries(us),now=Date.now();
-    let tD=0,tB=0,on=0;ent.forEach(([,v])=>{tD+=+(v.dep||0);tB+=+(v.bal||0);if(v.la&&(now-v.la)<6e4)on++;});
+    let tD=0,tB=0,on=0;ent.forEach(([,v])=>{tD+=num(v.dep);tB+=num(v.bal);if(v.la&&(now-num(v.la))<6e4)on++;});
     onl.innerText="🟢 "+on;uc.innerText=ent.length;td.innerText="$"+tD.toFixed(0);tb.innerText="$"+tB.toFixed(2);
     al.innerHTML=Object.values(d).filter(x=>x.st=='p').map(r=>`<div class="card" style="background:var(--bg);padding:10px;margin-bottom:6px">${r.tp} <b>$${r.amt}</b> (${r.uid})<br><small style="color:var(--m)">${r.inf}</small><div class="row" style="margin-top:6px"><button class="btn bl" style="padding:8px" onclick="ac('${r.id}','o')">✔</button><button class="btn br" style="padding:8px" onclick="ac('${r.id}','n')">✕</button></div></div>`).join('')||"Talep yok";
-    ent.sort((a,b)=>((b[1].la||0)-(a[1].la||0)));
-    ul.innerHTML=ent.map(([id,v])=>`<div class="uitem" onclick="au.value='${id}'"><div class="row"><b>${(v.la&&(now-v.la)<6e4)?'🟢':'⚪'} ${id}</b><b style="color:var(--l)">$${(v.bal||0).toFixed(2)}</b></div><div class="row" style="color:var(--m);font-size:12px;margin-top:4px"><span>Dep:$${v.dep||0}</span><span>Ref:${v.refs||0}</span><span>Coin:${v.coins||0}</span></div></div>`).join('')||"Üye yok";
+    ent.sort((a,b)=>(num(b[1].la)-num(a[1].la)));
+    ul.innerHTML=ent.map(([id,v])=>`<div class="uitem" onclick="au.value='${id}'"><div class="row"><b>${(v.la&&(now-num(v.la))<6e4)?'🟢':'⚪'} ${v.name||id} (${id})</b><b style="color:var(--l)">$${num(v.bal).toFixed(2)}</b></div><div class="row" style="color:var(--m);font-size:12px;margin-top:4px"><span>Dep:$${num(v.dep)}</span><span>Ref:${num(v.refs)}</span><span>Coin:${num(v.coins)}</span></div></div>`).join('')||"Üye yok";
   };
 
   window.syncRefs=async()=>{
     const us=await(await fetch(`${DB}/users.json`)).json()||{},c={};
     Object.entries(us).forEach(([id,v])=>{const l1=String(v.refBy||"").trim();if(l1&&us[l1]&&l1!==id){c[l1]=(c[l1]||0)+1;const l2=String(us[l1].refBy||"").trim();if(l2&&us[l2]&&l2!==id&&l2!==l1)c[l2]=(c[l2]||0)+1;}});
-    let up=0;for(const[id,n]of Object.entries(c)){if(n>+(us[id].refs||0)){await fetch(`${DB}/users/${id}.json`,{method:'PATCH',body:JSON.stringify({refs:n})});up++;}}
+    let up=0;for(const[id,n]of Object.entries(c)){if(n>num(us[id].refs)){await fetch(`${DB}/users/${id}.json`,{method:'PATCH',body:JSON.stringify({refs:n})});up++;}}
     alert(up+" üye güncellendi.");ldA();refU();
   };
 
-  window.ac=async(id,st)=>{const r=await(await fetch(`${DB}/reqs/${id}.json`)).json();await fetch(`${DB}/reqs/${id}.json`,{method:'PATCH',body:JSON.stringify({st})});const u=await(await fetch(`${DB}/users/${r.uid}.json`)).json();if(st=='o'&&r.tp=='DEPOSIT')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({dep:(u.dep||0)+r.amt,bal:(u.bal||0)+r.amt})});if(st=='n'&&r.tp=='WITHDRAW')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({bal:+((u.bal||0)+r.amt).toFixed(6)})});ldA();};
-  window.stU=async()=>{const u=await(await fetch(`${DB}/users/${au.value}.json`)).json();if(!u)return alert("Yok");await fetch(`${DB}/users/${au.value}.json`,{method:'PATCH',body:JSON.stringify({bal:(u.bal||0)+(+ab2.value||0),refs:(u.refs||0)+(+ar.value||0)})});alert("OK");ldA();};
+  window.ac=async(id,st)=>{const r=await(await fetch(`${DB}/reqs/${id}.json`)).json();await fetch(`${DB}/reqs/${id}.json`,{method:'PATCH',body:JSON.stringify({st})});const u=await(await fetch(`${DB}/users/${r.uid}.json`)).json();if(st=='o'&&r.tp=='DEPOSIT')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({dep:num(u.dep)+num(r.amt),bal:num(u.bal)+num(r.amt)})});if(st=='n'&&r.tp=='WITHDRAW')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({bal:+(num(u.bal)+num(r.amt)).toFixed(6)})});ldA();};
+  window.stU=async()=>{const u=await(await fetch(`${DB}/users/${au.value}.json`)).json();if(!u)return alert("Yok");await fetch(`${DB}/users/${au.value}.json`,{method:'PATCH',body:JSON.stringify({bal:num(u.bal)+num(ab2.value),refs:num(u.refs)+num(ar.value)})});alert("OK");ldA();};
 
   try{
     const r=await fetch(`${DB}/users/${uid}.json`);if(!r.ok)throw 0;const d=await r.json();
-    if(d){s={...s,...d};if(!s.refBy&&sp&&sp!==uid&&await addRef(sp))await sv();else ping();}
-    else{s.lc=Date.now();s.la=Date.now();if(sp&&sp!==uid)await addRef(sp);await fetch(`${DB}/users/${uid}.json`,{method:'PUT',body:JSON.stringify(s)});}
+    if(d){s=clean(d);if(!s.refBy&&sp&&sp!==uid&&await addRef(sp))await sv();else await sv();}
+    else{s.lc=Date.now();s.la=Date.now();s.name=uname;if(sp&&sp!==uid)await addRef(sp);await fetch(`${DB}/users/${uid}.json`,{method:'PUT',body:JSON.stringify(s)});}
     setInterval(ping,3e4);st.innerText="🟢";ui();
   }catch(e){st.innerText="🔴";}
 }
