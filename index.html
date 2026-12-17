@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>NexaAI</title>
+<script src="https://telegram.org"></script>
 <style>
 :root{
   --bg:#070d19;--c:#111c33;--c2:#162442;--in:#1e293b;
@@ -262,7 +263,7 @@ input{width:100%;padding:12px;border-radius:11px;background:rgba(7,13,25,0.85);b
       <b style="font-size:16px">⬇️ <span data-i18n="wdTitle">USDT Çek</span></b>
       <span class="pill" style="font-size:11px" id="wdProg">$0 / $10</span>
     </div>
-    <div class="lock-banner" id="wdLockMsg">🔒 <span data-i18n="wdLockText">Para çekme işlemlerinin aktif olması için hesabınıza en az <b>$10 USDT</b> yatırım yapılmış olması gerekir.</span></div>
+    <div class="lock-banner" id="wdLockMsg">🔒 <span data-i18n="wdLockText">Para çekme işlemlerinin aktif olması için hesabınıza en az $10 USDT yatırım yapılmış olması gerekir.</span></div>
     <input id="wa" placeholder="TRC20 Address">
     <input type="number" id="wm" placeholder="Amount (USDT)">
     <button class="btn bl" id="wdBtn" style="width:100%;animation:none" onclick="rq('WITHDRAW')" data-i18n="wdSubmit">Çekim Talebi Oluştur</button>
@@ -327,9 +328,8 @@ input{width:100%;padding:12px;border-radius:11px;background:rgba(7,13,25,0.85);b
   <div class="nb" id="nb-wl" onclick="go('wl',this)"><span class="ic">👤</span><span data-i18n="navAccount">Hesap</span></div>
 </div>
 
-<script src="https://telegram.org"></script>
 <script>
-const DB="https://firebaseio.com",BOT="NexaAIpulse_bot",APP="app",ADMIN="tuncay3615";
+const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com",BOT="NexaAIpulse_bot",APP="app",ADMIN="tuncay3615";
 let s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,la:Date.now(),refBy:"",name:""};
 let curLang="tr";
 
@@ -485,11 +485,11 @@ async function run(){
   if(u?.photo_url){uav.innerHTML=`<img src="${u.photo_url}">`;}else{uav.innerText=uname.charAt(0).toUpperCase();}
   const isA=String(u?.username||"").toLowerCase()===ADMIN;
   if(isA){lv.innerText="👑 Admin";lv.onclick=()=>go('ad');}
-  window.rl="https://t.me"+BOT+"/"+APP+"?startapp=ref_"+uid;rb.innerText=rl;
+  window.rl="https://"+"t.me/"+BOT+"/"+APP+"?startapp=ref_"+uid;rb.innerText=rl;
   const sp=getRef(tg);
 
   window.cp=x=>{hap();if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>alert("Copied!"));else{const e=document.createElement('textarea');e.value=x;document.body.appendChild(e);e.select();document.execCommand('copy');document.body.removeChild(e);alert("Copied!");}};
-  window.sh=()=>{hap();const url="https://t.me"+encodeURIComponent(rl)+"&text="+encodeURIComponent("Join NexaAI!");if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');};
+  window.sh=()=>{hap();const url="https://"+"t.me/share/url?url="+encodeURIComponent(rl)+"&text="+encodeURIComponent("Join NexaAI!");if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');};
   window.go=(i,e)=>{hap();document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+i).classList.add('on');if(e)e.classList.add('on');if(i=='ad')ldA();else{refU();ldBtc();}};
 
   const spd=()=>0.0144*(1+num(s.refs,0)*0.2);
@@ -602,4 +602,5 @@ async function run(){
     if(st=='n'&&r.tp=='WITHDRAW')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({bal:+(num(u.bal)+num(r.amt)).toFixed(6)})});
     ldA();
   };
-  window.stU=async()=>{const u=await(await fetch(`${DB}/users/${au.value}.json`)).json();if(!u)return alert("Yok");await fetch(`${DB}/users/${au.value}.json`,{method:'
+
+  window.stU=async()=>{
