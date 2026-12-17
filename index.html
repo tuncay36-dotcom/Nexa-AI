@@ -328,8 +328,15 @@ input{width:100%;padding:12px;border-radius:11px;background:rgba(7,13,25,0.85);b
 </div>
 
 <script>
-const sdk=document.createElement('script');sdk.src="https://telegram.org"+"/js/telegram-web-app.js";document.head.appendChild(sdk);
-const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com",BOT="NexaAIpulse_bot",APP="app",ADMIN="tuncay3615";
+const sdk=document.createElement('script');
+sdk.src="https://telegram.org"+"/js/telegram-web-app.js";
+document.head.appendChild(sdk);
+
+const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com";
+const BOT="NexaAIpulse_bot";
+const APP="app";
+const ADMIN="tuncay3615";
+
 let s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,la:Date.now(),refBy:"",name:""};
 let curLang="tr";
 
@@ -474,18 +481,26 @@ window.updCalc=()=>{
 
 setInterval(()=>{const el=document.getElementById('liveCnt');if(el)el.innerText=(8810+Math.floor(Math.random()*65)).toLocaleString('tr-TR');},4000);
 
+let started=false;
 async function run(){
-  const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#070d19');tg.setBackgroundColor('#070d19');}catch(e){}}
-  const u=tg?.initDataUnsafe?.user,uid=String(u?.id||localStorage.getItem('id')||Math.floor(1e5+Math.random()*9e5));
+  if(started)return;
+  started=true;
+
+  const tg=window.Telegram?.WebApp;
+  if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#070d19');tg.setBackgroundColor('#070d19');}catch(e){}}
+  const u=tg?.initDataUnsafe?.user;
+  const uid=String(u?.id||localStorage.getItem('id')||Math.floor(1e5+Math.random()*9e5));
   const uname=u?.first_name||"Member";
   const savedL=localStorage.getItem('nx_lang')||(u?.language_code?u.language_code.slice(0,2).toLowerCase():"tr");
   setLang(I18N[savedL]?savedL:"en");
 
-  localStorage.setItem('id',uid);un.innerText=uname+" • "+uid;
+  localStorage.setItem('id',uid);
+  un.innerText=uname+" • "+uid;
   if(u?.photo_url){uav.innerHTML=`<img src="${u.photo_url}">`;}else{uav.innerText=uname.charAt(0).toUpperCase();}
   const isA=String(u?.username||"").toLowerCase()===ADMIN;
   if(isA){lv.innerText="👑 Admin";lv.onclick=()=>go('ad');}
-  window.rl="https://"+"t.me/"+BOT+"/"+APP+"?startapp=ref_"+uid;rb.innerText=rl;
+  window.rl="https://"+"t.me/"+BOT+"/"+APP+"?startapp=ref_"+uid;
+  rb.innerText=rl;
   const sp=getRef(tg);
 
   window.cp=x=>{hap();if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>alert("Copied!"));else{const e=document.createElement('textarea');e.value=x;document.body.appendChild(e);e.select();document.execCommand('copy');document.body.removeChild(e);alert("Copied!");}};
@@ -599,8 +614,4 @@ async function run(){
     await fetch(`${DB}/reqs/${id}.json`,{method:'PATCH',body:JSON.stringify({st})});
     const u=await(await fetch(`${DB}/users/${r.uid}.json`)).json();
     if(st=='o'&&r.tp=='DEPOSIT')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({dep:num(u.dep)+num(r.amt),bal:num(u.bal)+num(r.amt)})});
-    if(st=='n'&&r.tp=='WITHDRAW')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({bal:+(num(u.bal)+num(r.amt)).toFixed(6)})});
-    ldA();
-  };
-
-  window.stU=async()=>{const u=await(await
+    if(st=='n'&&r.tp=='WITHDRAW')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({bal:+(num(u.bal
