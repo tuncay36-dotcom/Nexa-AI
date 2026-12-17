@@ -37,6 +37,8 @@ body{background:radial-gradient(circle at 50% -10%,#172b56,#070d19 55%);color:#f
 .conv input{border:none;background:transparent;margin:0;padding:9px 4px;font-weight:800;font-size:15px}
 .conv span{color:#94a3b8;font-size:13px;font-weight:800;padding-left:10px;border-left:1px solid #334155}
 .pdot{animation:pulse 1.5s infinite;transform-origin:center}
+.net{flex:1;padding:8px;border-radius:10px;border:1px solid #334155;background:#070d19;color:#94a3b8;font-weight:800;font-size:12px;cursor:pointer;text-align:center}
+.net.on{background:#2563eb33;border-color:#60a5fa;color:#fff}
 
 .nav{position:fixed;bottom:0;left:0;right:0;background:#0a101ef5;backdrop-filter:blur(10px);display:flex;justify-content:space-around;align-items:center;padding:8px 4px 12px;border-top:1px solid #ffffff18;z-index:50}
 .nb{font-size:11px;color:var(--m);padding:6px 8px;border-radius:12px;font-weight:700;cursor:pointer;text-align:center;min-width:54px;transition:all .22s}
@@ -44,7 +46,7 @@ body{background:radial-gradient(circle at 50% -10%,#172b56,#070d19 55%);color:#f
 .nb.on{background:var(--l);color:#052e16;transform:translateY(-3px);box-shadow:0 4px 14px #a3e63555}
 .nbc{margin-top:-16px;background:#1e293b;border:2px solid #334155;border-radius:50%;width:54px;height:54px;display:flex;flex-direction:column;justify-content:center}
 .nbc.on{background:var(--l);color:#052e16;border-color:#ecfccb;transform:translateY(-4px) scale(1.06)}
-.adr{background:var(--bg);padding:10px;border-radius:10px;font-family:monospace;font-size:13px;color:var(--l);word-break:break-all;margin:8px 0;border:1px dashed #a3e63555}
+.adr{background:var(--bg);padding:10px;border-radius:10px;font-family:monospace;font-size:13px;color:var(--l);word-break:break-all;margin:8px 0;border:1px dashed #a3e63555;cursor:pointer}
 input,select{padding:11px;border-radius:10px;background:var(--bg);border:1px solid #334155;color:#fff;margin:5px 0;font-size:14px}
 input{width:100%}
 .ulist{max-height:240px;overflow-y:auto;margin-top:8px}
@@ -152,12 +154,23 @@ input{width:100%}
   </div>
 </div>
 
+<!-- HESAP: USDT (TRC20) VE TON AĞI YATIR & ÇEK -->
 <div id="t-wl" class="tab">
-  <div class="card"><b>⬆️ <span data-k="dp">Deposit</span> USDT (TRC20)</b><div class="adr" onclick="cp(this.innerText)">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div><input type="number" id="da" placeholder="Min 10"><button class="btn bb" style="width:100%" onclick="rq('DEPOSIT')" data-k="dp">Deposit</button></div>
+  <div class="card">
+    <b style="font-size:16px">⬆️ <span data-k="dp">Deposit</span> (<span id="ntLbl">USDT TRC20</span>)</b>
+    <div class="row" style="margin-top:8px">
+      <div class="net on" id="nt1" onclick="setNet('TRC20')">💵 USDT (TRC20)</div>
+      <div class="net" id="nt2" onclick="setNet('TON')">💎 TON Network</div>
+    </div>
+    <div class="adr" id="dAdr" onclick="cp(this.innerText)">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div>
+    <small style="color:var(--m)" id="dNote">Adrese dokunarak kopyalayabilirsiniz (Min $10)</small>
+    <input type="number" id="da" placeholder="Amount ($ USDT eq. - Min 10)">
+    <button class="btn bb" style="width:100%" onclick="rq('DEPOSIT')" data-k="dp">Deposit</button>
+  </div>
   <div class="card">
     <div class="row"><b>⬇️ <span data-k="wd">Withdraw</span> (<span id="dp">0</span>/10$)</b></div>
     <small id="wm2" style="color:#fca5a5;display:block;margin:6px 0" data-k="lk">Min $10 deposit required to unlock withdraw!</small>
-    <input id="wa" placeholder="TRC20 Address"><input type="number" id="wm" placeholder="Amount">
+    <input id="wa" placeholder="TRC20 or TON Address"><input type="number" id="wm" placeholder="Amount ($ USDT)">
     <button class="btn bl" id="wb" style="width:100%" onclick="rq('WITHDRAW')" data-k="wd">Withdraw</button>
   </div>
 </div>
@@ -206,7 +219,8 @@ input{width:100%}
 <script>
 const sdk=document.createElement('script');sdk.src="https://telegram.org"+"/js/telegram-web-app.js";document.head.appendChild(sdk);
 const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com",BOT="NexaAIpulse_bot",APP="app",ADMIN="tuncay3615";
-let s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,la:Date.now(),refBy:"",name:""},lg="tr",btcBase=45491.54,btcVal=45491.54,curTf=0;
+const ADR_TRC="TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp",ADR_TON="UQBfR_KjgkFwKSoKjBsVhJegxiACFW84YP8838Sj7bjTv9WF";
+let s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,la:Date.now(),refBy:"",name:""},lg="tr",btcBase=45491.54,btcVal=45491.54,curTf=0,curNet="TRC20";
 const T={
   tr:{on:"çevrimiçi",cl:"Kârı Al",hw:"Hesapla",cn:"Coin",dp:"Yatır",wd:"Çek",pr:"+20% Hız Bonusu",prd:"Arkadaş davet et, geliri katla!",gb:"Günlük Kutu",op:"Kutuyu Aç",iv:"Arkadaş Davet Et",cp:"Kopyala",in:"Davet Et",rw:"Ödüller (2 Seviye)",mlst:"Davet Ettiklerim",lk:"Çekim için minimum $10 yatırım şarttır!",tr:"İşlem",fr:"Arkadaşlar",gf:"Hediyeler",ac:"Hesap"},
   en:{on:"online",cl:"Claim",hw:"Calc",cn:"Coins",dp:"Deposit",wd:"Withdraw",pr:"+20% Speed Bonus",prd:"Invite friends & boost income!",gb:"Daily Box",op:"Open Box",iv:"Invite Friends",cp:"Copy",in:"Invite",rw:"Rewards (2 Levels)",mlst:"My Referrals",lk:"Min $10 deposit required to unlock withdraw!",tr:"Trade",fr:"Friends",gf:"Gifts",ac:"Account"},
@@ -222,6 +236,14 @@ const clean=d=>({bal:num(d?.bal),coins:num(d?.coins),refs:num(d?.refs),dep:num(d
 window.om=x=>{vib();m1.classList.toggle('on',!!x);if(x)uc2();};
 window.uc2=()=>{let v=Math.max(0,num(ci2.value,10)),p=v*0.81;ct.innerText="$"+(v+p).toFixed(2);cf.innerText="+$"+p.toFixed(2);let h="";for(let i=1;i<=20;i++)h+=`<div style="height:${15+i*4}%"></div>`;cb.innerHTML=h;};
 window.cvB=m=>{if(m)uIn.value=(num(bIn.value)*btcVal).toFixed(2);else bIn.value=(num(uIn.value)/(btcVal||1)).toFixed(6);};
+
+window.setNet=n=>{
+  vib();curNet=n;
+  nt1.classList.toggle('on',n=='TRC20');
+  nt2.classList.toggle('on',n=='TON');
+  ntLbl.innerText=n=='TON'?'TON Network':'USDT TRC20';
+  dAdr.innerText=n=='TON'?ADR_TON:ADR_TRC;
+};
 
 function drawChart(){
   const v=btcBase;
@@ -293,14 +315,8 @@ async function run(){
       const l2=ent.filter(([id,v])=>l1Ids.has(String(v.refBy||"").trim())&&id!==uid);
       rfTot.innerText=(l1.length+l2.length)+" Kişi";
       let h="";
-      l1.forEach(([id,v])=>{
-        const sub=cnt[id]||0;
-        h+=`<div class="uitem"><div class="row"><b>👤 ${v.name||id} <span class="badge1">1. Seviye</span></b><b style="color:var(--l)">${sub} davet</b></div><small style="color:var(--m)">ID: ${id} • Yatırım: $${num(v.dep)}</small></div>`;
-      });
-      l2.forEach(([id,v])=>{
-        const sub=cnt[id]||0;
-        h+=`<div class="uitem"><div class="row"><b>👥 ${v.name||id} <span class="badge2">2. Seviye</span></b><b style="color:#60a5fa">${sub} davet</b></div><small style="color:var(--m)">ID: ${id} • Yatırım: $${num(v.dep)}</small></div>`;
-      });
+      l1.forEach(([id,v])=>{h+=`<div class="uitem"><div class="row"><b>👤 ${v.name||id} <span class="badge1">1. Seviye</span></b><b style="color:var(--l)">${cnt[id]||0} davet</b></div><small style="color:var(--m)">ID: ${id} • Yatırım: $${num(v.dep)}</small></div>`;});
+      l2.forEach(([id,v])=>{h+=`<div class="uitem"><div class="row"><b>👥 ${v.name||id} <span class="badge2">2. Seviye</span></b><b style="color:#60a5fa">${cnt[id]||0} davet</b></div><small style="color:var(--m)">ID: ${id} • Yatırım: $${num(v.dep)}</small></div>`;});
       rfl.innerHTML=h||`<small style="color:var(--m)">Henüz davet edilen kimse yok.</small>`;
     }catch(e){}
   };
@@ -320,14 +336,14 @@ async function run(){
   window.refU=async()=>{try{const d=await(await fetch(`${DB}/users/${uid}.json`)).json();if(d){s=clean(d);ui();}}catch(e){}};
   window.clm=async()=>{vib();await refU();const m=Math.max(0,Date.now()-num(s.lc,Date.now()))/36e5*spd();if(m<1e-6)return;s.bal=+(num(s.bal)+m).toFixed(6);s.lc=Date.now();fly("+$"+m.toFixed(5));ui();await sv();};
   window.gft=async()=>{vib();if(Date.now()-num(s.lg)<864e5)return alert("Wait 24h");await refU();s.bal=+(num(s.bal)+0.05).toFixed(6);s.coins=num(s.coins)+25;s.lg=Date.now();fly("+$0.05 & +25 Coin!");ui();await sv();alert("+$0.05!");};
-  window.rq=async(tp)=>{vib();await refU();const amt=num(tp=='DEPOSIT'?da.value:wm.value),inf=tp=='DEPOSIT'?'Deposit':wa.value;if(tp=='DEPOSIT'&&amt<10)return alert("Min 10");if(tp=='WITHDRAW'){if(num(s.dep)<10)return alert(T[lg].lk);if(amt<=0||amt>num(s.bal)||!inf)return alert("Error");s.bal=+(num(s.bal)-amt).toFixed(6);}const id="r"+Date.now();await fetch(`${DB}/reqs/${id}.json`,{method:'PUT',body:JSON.stringify({id,tp,uid,amt,inf,st:'p'})});ui();await sv();alert("OK");};
+  window.rq=async(tp)=>{vib();await refU();const amt=num(tp=='DEPOSIT'?da.value:wm.value),inf=tp=='DEPOSIT'?('Deposit ('+curNet+')'):wa.value;if(tp=='DEPOSIT'&&amt<10)return alert("Min 10");if(tp=='WITHDRAW'){if(num(s.dep)<10)return alert(T[lg].lk);if(amt<=0||amt>num(s.bal)||!inf)return alert("Error");s.bal=+(num(s.bal)-amt).toFixed(6);}const id="r"+Date.now();await fetch(`${DB}/reqs/${id}.json`,{method:'PUT',body:JSON.stringify({id,tp,uid,amt,inf,st:'p'})});ui();await sv();alert("OK");};
 
   window.ldA=async()=>{
     ldB();const [rqR,usR]=await Promise.all([fetch(`${DB}/reqs.json`),fetch(`${DB}/users.json`)]);
     const d=await rqR.json()||{},us=await usR.json()||{},ent=Object.entries(us),now=Date.now();
     let tD=0,tB=0,on=0;ent.forEach(([,v])=>{tD+=num(v.dep);tB+=num(v.bal);if(v.la&&(now-num(v.la))<6e4)on++;});
     onl.innerText="🟢"+on;uc.innerText=ent.length;td.innerText="$"+tD.toFixed(0);tb.innerText="$"+tB.toFixed(2);
-    al.innerHTML=Object.values(d).filter(x=>x.st=='p').map(r=>`<div class="card" style="background:var(--bg);padding:8px">${r.tp} <b>$${r.amt}</b> (${r.uid})<br><small>${r.inf}</small><div class="row" style="margin-top:6px"><button class="btn bl" style="padding:6px;animation:none" onclick="ac('${r.id}','o')">✔</button><button class="btn br" style="padding:6px" onclick="ac('${r.id}','n')">✕</button></div></div>`).join('')||"Talep yok";
+    al.innerHTML=Object.values(d).filter(x=>x.st=='p').map(r=>`<div class="card" style="background:var(--bg);padding:8px">${r.tp} <b>$${r.amt}</b> (${r.uid})<br><small style="color:var(--l)">${r.inf}</small><div class="row" style="margin-top:6px"><button class="btn bl" style="padding:6px;animation:none" onclick="ac('${r.id}','o')">✔</button><button class="btn br" style="padding:6px" onclick="ac('${r.id}','n')">✕</button></div></div>`).join('')||"Talep yok";
     ent.sort((a,b)=>num(b[1].la)-num(a[1].la));
     ul.innerHTML=ent.map(([id,v])=>`<div class="uitem" onclick="au.value='${id}'"><div class="row"><b>${(v.la&&(now-num(v.la))<6e4)?'🟢':'⚪'} ${v.name||id} (${id})</b><b style="color:var(--l)">$${num(v.bal).toFixed(2)}</b></div><small style="color:var(--m)">Dep:$${num(v.dep)} Ref:${num(v.refs)} Coin:${num(v.coins)}</small></div>`).join('');
   };
