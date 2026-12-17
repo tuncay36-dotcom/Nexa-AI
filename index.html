@@ -1,770 +1,232 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>NexaAI</title>
 <style>
-:root{
-  --bg:#070d19;--c:#111c33;--in:#1e293b;
-  --l:#a3e635;--b:#3b82f6;--m:#94a3b8
-}
+:root{--bg:#070d19;--c:#111c33;--in:#1e293b;--l:#a3e635;--b:#3b82f6;--m:#94a3b8}
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif;-webkit-tap-highlight-color:transparent}
-body{
-  background:radial-gradient(circle at 50% -10%, #172b56 0%, #070d19 55%);
-  color:#fff;padding:12px 14px 95px;user-select:none;font-size:15px;min-height:100vh
-}
+body{background:radial-gradient(circle at 50% -10%,#172b56,#070d19 55%);color:#fff;padding:12px 14px 90px;user-select:none;font-size:15px}
 .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
-.top-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
-.live-bar{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#4ade80;background:rgba(34,197,94,0.12);padding:4px 12px;border-radius:20px;border:1px solid rgba(74,222,128,0.25)}
-.lang-sel{background:#111c33;color:#e2e8f0;border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:4px 8px;font-size:12px;font-weight:800}
-.dot{width:8px;height:8px;background:#4ade80;border-radius:50%;animation:pulse 1.5s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
-@keyframes glow{0%,100%{box-shadow:0 0 12px rgba(163,230,53,0.35)}50%{box-shadow:0 0 22px rgba(163,230,53,0.75)}}
-@keyframes floatUp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-45px)}}
-
-.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;border:2px solid rgba(163,230,53,0.6);overflow:hidden;flex-shrink:0}
-.av img{width:100%;height:100%;object-fit:cover}
-.pill{background:linear-gradient(135deg,#a3e635,#65a30d);color:#052e16;padding:6px 13px;border-radius:20px;font-size:13px;font-weight:900;cursor:pointer}
+.pill{background:linear-gradient(135deg,#a3e635,#65a30d);color:#052e16;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:900;cursor:pointer}
 .tab{display:none}.tab.on{display:block}
-
-.card{
-  background:linear-gradient(160deg, rgba(24,38,68,0.92), rgba(13,22,41,0.95));
-  border:1px solid rgba(255,255,255,0.08);
-  border-radius:18px;padding:15px;margin-bottom:12px;
-  box-shadow:0 8px 24px rgba(0,0,0,0.35)
-}
-.hero-card{border:1px solid rgba(163,230,53,0.25)}
-.rates{display:flex;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--m);background:rgba(0,0,0,0.28);padding:6px 10px;border-radius:10px}
-.rates b{color:#e2e8f0}
-.big{font-family:monospace;font-size:36px;font-weight:900;margin:10px 0 12px}
-.btn{border:none;padding:13px;border-radius:13px;font-weight:800;font-size:15px;flex:1;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
-.bl{background:linear-gradient(135deg,#bef264,#84cc16);color:#052e16;animation:glow 2.5s infinite}
-.bb{background:linear-gradient(135deg,#60a5fa,#2563eb);color:#fff}
-.bd{background:rgba(30,41,59,0.9);color:#e2e8f0;border:1px solid rgba(255,255,255,0.1)}
-.br{background:#ef4444;color:#fff}
-.btn-locked{background:#1e293b !important;color:#64748b !important;border:1px solid #334155 !important;animation:none !important}
-
-.stat-card{flex:1;min-height:112px;display:flex;flex-direction:column;justify-content:space-between}
-.coin-bg{background:linear-gradient(145deg,#2a2315,#131c31);border:1px solid rgba(245,158,11,0.3)}
-.usdt-bg{background:linear-gradient(145deg,#0f292a,#131c31);border:1px solid rgba(34,197,94,0.3)}
-.gift-badge{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#fbbf24,#ea580c);display:flex;align-items:center;justify-content:center;font-size:18px}
-.usdt-badge{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,#34d399,#059669);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px}
-.mini-bars{display:flex;align-items:flex-end;gap:4px;height:28px;margin-top:6px;opacity:0.7}
-.mini-bars span{flex:1;background:linear-gradient(to top,#10b981,#a3e635);border-radius:3px 3px 0 0}
-
-.promo{background:linear-gradient(135deg,#15803d,#22c55e);border-radius:16px;padding:13px 15px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;border:1px solid rgba(255,255,255,0.2)}
-.ref-box{background:linear-gradient(180deg,#16a34a,#15803d);border-radius:18px;padding:14px;margin-top:12px}
-.ref-tier{background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.2);border-radius:13px;padding:11px 13px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
-.ref-ico{width:36px;height:36px;border-radius:50%;background:#fff;color:#15803d;display:flex;align-items:center;justify-content:center;font-weight:900;flex-shrink:0}
-
-.tf-btn{background:#1e293b;color:#94a3b8;border:none;padding:5px 10px;border-radius:8px;font-size:11px;font-weight:800;cursor:pointer}
-.tf-btn.on{background:var(--l);color:#052e16}
-
-.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(10,16,30,0.97);display:flex;justify-content:space-around;align-items:center;padding:8px 6px 12px;border-top:1px solid rgba(255,255,255,0.1);z-index:50}
-.nb{font-size:11px;color:var(--m);padding:6px 10px;border-radius:14px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px}
-.nb span.ic{font-size:18px}
+.card{background:linear-gradient(160deg,#182644,#0d1629);border:1px solid #ffffff15;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 6px 20px #00000055}
+.big{font-family:monospace;font-size:35px;font-weight:900;margin:8px 0 12px}
+.btn{border:none;padding:12px;border-radius:12px;font-weight:800;font-size:14px;flex:1;cursor:pointer}
+.bl{background:linear-gradient(135deg,#bef264,#84cc16);color:#052e16}.bb{background:linear-gradient(135deg,#60a5fa,#2563eb);color:#fff}.bd{background:var(--in);color:#fff}.br{background:#ef4444;color:#fff}
+.lk{background:#1e293b!important;color:#64748b!important}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:900;border:2px solid #a3e63588;overflow:hidden;flex-shrink:0}
+.av img{width:100%;height:100%;object-fit:cover}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#0a101ef5;display:flex;justify-content:space-around;align-items:center;padding:8px 4px 12px;border-top:1px solid #ffffff18;z-index:50}
+.nb{font-size:11px;color:var(--m);padding:6px 8px;border-radius:12px;font-weight:700;cursor:pointer;text-align:center;min-width:54px}
 .nb.on{background:var(--l);color:#052e16}
-.nb-center{margin-top:-18px;background:#1e293b;border:2px solid #334155;border-radius:50%;width:58px;height:58px;justify-content:center;padding:0}
-.nb-center.on{background:linear-gradient(135deg,#bef264,#84cc16);border-color:#ecfccb;color:#052e16}
-
-.adr{background:rgba(7,13,25,0.85);padding:11px;border-radius:11px;font-family:monospace;font-size:13px;color:var(--l);word-break:break-all;margin:8px 0;border:1px dashed rgba(163,230,53,0.35)}
-input{width:100%;padding:12px;border-radius:11px;background:rgba(7,13,25,0.85);border:1px solid #334155;color:#fff;margin:6px 0;font-size:15px}
-.ulist{max-height:240px;overflow-y:auto;margin-top:8px}
-.uitem{background:rgba(7,13,25,0.8);padding:10px;border-radius:11px;margin-bottom:6px;font-size:13px;cursor:pointer;border:1px solid #1e293b}
-
-.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;align-items:flex-end}
-.modal-bg.on{display:flex}
-.modal{background:linear-gradient(180deg,#162442,#0b1326);width:100%;border-radius:24px 24px 0 0;padding:20px 16px 28px;border-top:1px solid rgba(163,230,53,0.3);max-height:88vh;overflow-y:auto}
-.calc-bars{display:flex;align-items:flex-end;gap:3px;height:54px;margin:14px 0 8px;padding:4px;background:rgba(0,0,0,0.25);border-radius:10px}
-.calc-bars div{flex:1;background:linear-gradient(to top,#3b82f6,#a3e635);border-radius:3px}
-.float-txt{position:fixed;left:50%;top:42%;transform:translateX(-50%);color:#a3e635;font-weight:900;font-size:22px;pointer-events:none;z-index:200;animation:floatUp 1.1s forwards}
-.lock-banner{background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);color:#fca5a5;padding:10px;border-radius:11px;font-size:12px;margin-bottom:8px}
+.nbc{margin-top:-16px;background:#1e293b;border:2px solid #334155;border-radius:50%;width:54px;height:54px;display:flex;flex-direction:column;justify-content:center}
+.nbc.on{background:var(--l);color:#052e16;border-color:#ecfccb}
+.adr{background:var(--bg);padding:10px;border-radius:10px;font-family:monospace;font-size:13px;color:var(--l);word-break:break-all;margin:8px 0;border:1px dashed #a3e63555}
+input,select{padding:11px;border-radius:10px;background:var(--bg);border:1px solid #334155;color:#fff;margin:5px 0;font-size:14px}
+input{width:100%}
+.ulist{max-height:220px;overflow-y:auto;margin-top:8px}
+.uitem{background:var(--bg);padding:10px;border-radius:10px;margin-bottom:6px;font-size:13px;cursor:pointer;border:1px solid #1e293b}
+.promo{background:linear-gradient(135deg,#15803d,#22c55e);border-radius:15px;padding:12px 14px;cursor:pointer}
+.mbg{display:none;position:fixed;inset:0;background:#000000cc;z-index:99;align-items:flex-end}.mbg.on{display:flex}
+.mdl{background:#111c33;width:100%;border-radius:20px 20px 0 0;padding:18px;border-top:1px solid #a3e63555}
 </style>
 </head>
 <body>
-
-<div class="top-meta">
-  <div class="live-bar"><span class="dot"></span> <span id="liveCnt">8.842</span> <span data-i18n="online">çevrimiçi</span></div>
-  <select class="lang-sel" id="langSel" onchange="setLang(this.value)">
-    <option value="tr">🇹🇷 TR</option>
-    <option value="en">🇬🇧 EN</option>
-    <option value="ru">🇷🇺 RU</option>
-    <option value="es">🇪🇸 ES</option>
-    <option value="ar">🇸🇦 AR</option>
+<div class="row" style="margin-bottom:10px">
+  <span style="font-size:12px;color:#4ade80;font-weight:800">🟢 <span id="ol">8.842</span> <span data-k="on">online</span></span>
+  <select id="ls" onchange="sl(this.value)" style="padding:4px 8px;margin:0;font-size:12px">
+    <option value="tr">🇹🇷 TR</option><option value="en">🇬🇧 EN</option><option value="ru">🇷🇺 RU</option><option value="es">🇪🇸 ES</option><option value="ar">🇸🇦 AR</option>
   </select>
 </div>
-
-<div class="row" style="margin-bottom:14px">
-  <div class="row" style="gap:10px">
-    <div class="av" id="uav">N</div>
-    <div>
-      <small style="color:var(--m);font-weight:600"><span id="st">🟡</span> <span id="un">Member</span></small>
-      <div style="font-size:26px;font-weight:900;line-height:1.15">₮ <span id="hb">0.0000</span> <small style="font-size:14px;color:var(--l)">USDT</small></div>
-    </div>
+<div class="row" style="margin-bottom:12px">
+  <div class="row" style="gap:9px">
+    <div class="av" id="av">N</div>
+    <div><small style="color:var(--m)"><span id="st">🟡</span> <span id="un">Member</span></small><div style="font-size:26px;font-weight:900">₮ <span id="hb">0.0000</span> <small style="font-size:14px;color:var(--l)">USDT</small></div></div>
   </div>
   <div class="pill" id="lv">★ Level 1</div>
 </div>
 
 <div id="t-fm" class="tab on">
-  <div class="card hero-card">
-    <div class="row" style="margin-bottom:8px">
-      <div class="rates">
-        <span>⚡ <b id="hr">$0.0144/sa</b></span>
-        <span>• <b id="dy">$0.35/gün</b></span>
-        <span>• <b id="mo">$10.37/ay</b></span>
-      </div>
-      <b style="color:var(--l);font-size:16px" id="ml">2.0x</b>
-    </div>
-    <div class="big">$<span id="ci">0</span>.<span style="color:#cbd5e1" id="cd">000000000</span></div>
-    <div class="row">
-      <button class="btn bl" onclick="clm()">💰 <span data-i18n="claim">Kârı Al</span></button>
-      <button class="btn bd" style="flex:0.85" onclick="openModal('calc')">❓ <span data-i18n="how">Nasıl kazanılır?</span></button>
-    </div>
-    <p style="font-size:12px;color:var(--m);margin-top:10px" data-i18n="heroDesc">USDT yatırın veya arkadaşlarınızı davet ederek saatlik kazım hızınızı kalıcı olarak artırın.</p>
+  <div class="card" style="border-color:#a3e63544">
+    <div class="row"><small style="color:var(--m)">⚡ <b style="color:#fff" id="hr">$0.0144/h</b> • <b style="color:#fff" id="dy">$0.35/d</b> • <b style="color:#fff" id="mo">$10.37/m</b></small><b style="color:var(--l)" id="ml">2.0x</b></div>
+    <div class="big">$<span id="ci">0</span>.<span style="color:var(--m)" id="cd">000000000</span></div>
+    <div class="row"><button class="btn bl" onclick="clm()">💰 <span data-k="cl">Claim</span></button><button class="btn bd" onclick="om(1)">❓ <span data-k="hw">Calc</span></button></div>
   </div>
-
-  <div class="row" style="align-items:stretch;margin-bottom:12px">
-    <div class="card stat-card coin-bg" style="margin-bottom:0" onclick="gft()">
-      <div class="row">
-        <span style="color:#fcd34d;font-weight:700;font-size:13px" data-i18n="coins">Coin'ler</span>
-        <div class="gift-badge">🎁</div>
-      </div>
-      <div>
-        <div style="font-size:24px;font-weight:900;color:#fff" id="cv">0</div>
-        <small style="color:#fbbf24;font-size:11px;font-weight:700" data-i18n="openBox">Günlük Kutu Aç ↗</small>
-      </div>
-    </div>
-
-    <div class="card stat-card usdt-bg" style="margin-bottom:0" onclick="openModal('calc')">
-      <div class="row">
-        <span style="color:#6ee7b7;font-weight:700;font-size:13px" data-i18n="usdtBal">USDT Bakiye</span>
-        <div class="usdt-badge">₮</div>
-      </div>
-      <div>
-        <div style="font-size:24px;font-weight:900;color:var(--l)">$<span id="uv">0.00</span></div>
-        <div class="mini-bars">
-          <span style="height:35%"></span><span style="height:55%"></span><span style="height:45%"></span><span style="height:75%"></span><span style="height:65%"></span><span style="height:95%"></span>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div class="row" style="margin-bottom:12px">
-    <button class="btn bb" onclick="go('wl',document.getElementById('nb-wl'))">⬆️ <span data-i18n="deposit">Yatır</span></button>
-    <button class="btn bl" style="animation:none" onclick="go('wl',document.getElementById('nb-wl'))">⬇️ <span data-i18n="withdraw">Çek</span></button>
+    <div class="card" style="flex:1;margin:0;background:linear-gradient(145deg,#2a2315,#111c33)" onclick="gft()"><div class="row"><span style="color:#fcd34d;font-size:13px" data-k="cn">Coins</span><span>🎁</span></div><div style="font-size:22px;font-weight:900;margin-top:4px" id="cv">0</div></div>
+    <div class="card" style="flex:1;margin:0;background:linear-gradient(145deg,#0f292a,#111c33)" onclick="om(1)"><div class="row"><span style="color:#6ee7b7;font-size:13px">USDT</span><span>₮</span></div><div style="font-size:22px;font-weight:900;color:var(--l);margin-top:4px">$<span id="uv">0.00</span></div></div>
   </div>
-
-  <div class="promo" onclick="go('fr',document.getElementById('nb-fr'))">
-    <div>
-      <div style="font-weight:900;font-size:16px" data-i18n="promoT">+20% Hız Bonusu</div>
-      <div style="font-size:12px;color:#dcfce7" data-i18n="promoD">Her davette saatlik geliri katla!</div>
-    </div>
-    <div style="font-size:28px">🚀</div>
-  </div>
+  <div class="row" style="margin-bottom:12px"><button class="btn bb" onclick="go('wl',nb4)">⬆️ <span data-k="dp">Deposit</span></button><button class="btn bl" onclick="go('wl',nb4)">⬇️ <span data-k="wd">Withdraw</span></button></div>
+  <div class="promo row" onclick="go('fr',nb2)"><div><b data-k="pr">+20% Speed Bonus</b><div style="font-size:12px;color:#dcfce7" data-k="prd">Invite friends & boost income!</div></div><span style="font-size:24px">🚀</span></div>
 </div>
 
 <div id="t-tr" class="tab">
-  <div class="row" style="margin-bottom:10px">
-    <div class="card" style="flex:1;margin-bottom:0;padding:12px">
-      <small style="color:var(--m)" data-i18n="winRate">Başarılı İşlem</small>
-      <div style="font-size:20px;font-weight:900;color:#4ade80">78.42%</div>
-    </div>
-    <div class="card" style="flex:1;margin-bottom:0;padding:12px">
-      <small style="color:var(--m)" data-i18n="activeBot">Aktif Bot</small>
-      <div style="font-size:20px;font-weight:900;color:#60a5fa">BTC / USDT</div>
-    </div>
-  </div>
   <div class="card">
-    <div class="row" style="margin-bottom:10px;flex-wrap:wrap">
-      <div>
-        <b>BTC/USDT • GRID Bot</b>
-        <div style="font-size:22px;font-weight:900">
-          $<span id="btcP">94,820</span>
-          <span id="btcC" style="color:#4ade80;font-size:14px">+3.68%</span>
-        </div>
-      </div>
-      <div class="row" style="gap:4px">
-        <button class="tf-btn on" onclick="setTf(0,this)">1D</button>
-        <button class="tf-btn" onclick="setTf(1,this)">7D</button>
-        <button class="tf-btn" onclick="setTf(2,this)">30D</button>
-      </div>
+    <div class="row" style="margin-bottom:8px">
+      <div><b>BTC/USDT • AI Bot</b><div style="font-size:22px;font-weight:900">$<span id="bp">94,820</span> <span id="bc" style="color:#4ade80;font-size:14px">+3.68%</span></div></div>
+      <div class="row" style="gap:4px"><button class="btn bd" style="padding:5px 8px;font-size:11px" onclick="tf(0)">1D</button><button class="btn bd" style="padding:5px 8px;font-size:11px" onclick="tf(1)">7D</button><button class="btn bd" style="padding:5px 8px;font-size:11px" onclick="tf(2)">30D</button></div>
     </div>
-    <svg viewBox="0 0 320 150" style="width:100%;height:160px;background:#070d19;border-radius:12px;padding:6px">
-      <line x1="0" y1="30" x2="320" y2="30" stroke="#1e293b" stroke-dasharray="3"/>
-      <line x1="0" y1="75" x2="320" y2="75" stroke="#1e293b" stroke-dasharray="3"/>
-      <line x1="0" y1="120" x2="320" y2="120" stroke="#1e293b" stroke-dasharray="3"/>
-      <polyline id="chartLine" fill="none" stroke="#a3e635" stroke-width="2.5" points="10,125 45,95 75,115 110,65 145,85 180,45 215,60 255,25 305,35"/>
-      <g id="chartPts">
-        <circle cx="45" cy="95" r="5" fill="#ef4444"/><circle cx="75" cy="115" r="5" fill="#22c55e"/>
-        <circle cx="110" cy="65" r="5" fill="#ef4444"/><circle cx="145" cy="85" r="5" fill="#22c55e"/>
-        <circle cx="180" cy="45" r="5" fill="#ef4444"/><circle cx="255" cy="25" r="5" fill="#22c55e"/>
-      </g>
+    <svg viewBox="0 0 300 130" style="width:100%;height:140px;background:#070d19;border-radius:10px">
+      <polyline id="gl" fill="none" stroke="#a3e635" stroke-width="2.5" points="10,110 50,80 90,95 130,50 170,70 210,35 250,45 290,20"/>
+      <circle cx="50" cy="80" r="4" fill="#ef4444"/><circle cx="90" cy="95" r="4" fill="#22c55e"/><circle cx="130" cy="50" r="4" fill="#ef4444"/><circle cx="210" cy="35" r="4" fill="#22c55e"/>
     </svg>
-    <p style="font-size:12px;color:var(--m);margin-top:8px" data-i18n="chartDesc">Yapay zeka botu 7/24 otomatik alım-satım yaparak bakiyenize saatlik kâr üretir.</p>
   </div>
 </div>
 
 <div id="t-gf" class="tab">
-  <h3 style="margin-bottom:10px;font-size:19px" data-i18n="giftTitle">Hediyeleri aç, ücretsiz ödül kazan</h3>
-  <div class="card" style="text-align:center;background:linear-gradient(160deg,#3b1d5e,#131c31);border:1px solid rgba(168,85,247,0.4);padding:24px 16px">
-    <div style="font-size:64px;margin-bottom:10px">🎁</div>
-    <div style="font-size:20px;font-weight:900;color:#fcd34d;margin-bottom:4px" data-i18n="dailyBox">Günlük Şans Kutusu</div>
-    <p style="font-size:13px;color:#e2e8f0;margin-bottom:16px" data-i18n="dailyBoxDesc">Her 24 saatte bir ücretsiz +$0.05 USDT ve +25 Coin kazanın!</p>
-    <button class="btn bl" style="width:100%" onclick="gft()">✨ <span data-i18n="openNow">Kutuyu Şimdi Aç</span></button>
+  <div class="card" style="text-align:center;padding:24px 14px">
+    <div style="font-size:54px">🎁</div>
+    <b style="font-size:18px;color:#fcd34d" data-k="gb">Daily Lucky Box</b>
+    <p style="font-size:13px;color:var(--m);margin:8px 0 14px">+$0.05 USDT & +25 Coins / 24h</p>
+    <button class="btn bl" style="width:100%" onclick="gft()" data-k="op">Open Box</button>
   </div>
 </div>
 
 <div id="t-fr" class="tab">
-  <div class="card" style="margin-bottom:10px">
-    <b style="font-size:18px" data-i18n="invTitle">Arkadaşlarını davet et, saatlik geliri artır</b>
-    <div style="font-size:22px;font-weight:900;color:var(--l);margin-top:4px" id="rc">0 Invites</div>
+  <div class="card">
+    <b style="font-size:17px" data-k="iv">Invite Friends (2 Levels)</b>
+    <div style="font-size:22px;font-weight:900;color:var(--l);margin:6px 0" id="rc">0 Invites</div>
     <div class="adr" id="rb"></div>
-    <div class="row">
-      <button class="btn bd" onclick="cp(rl)">📋 <span data-i18n="copy">Kopyala</span></button>
-      <button class="btn bb" onclick="sh()">✈️ <span data-i18n="inviteBtn">Davet et</span></button>
-    </div>
+    <div class="row"><button class="btn bd" onclick="cp(rl)">📋 <span data-k="cp">Copy</span></button><button class="btn bb" onclick="sh()">✈️ <span data-k="in">Invite</span></button></div>
   </div>
-
-  <div class="ref-box">
-    <b style="display:block;margin-bottom:10px;font-size:15px" data-i18n="refRewardT">Her arkadaş için ödül (2 Seviye)</b>
-    <div class="ref-tier">
-      <div class="ref-ico">1</div>
-      <div><b>+10 Coin & +20% Speed</b><div style="font-size:12px;color:#dcfce7" data-i18n="refL1">1. Seviye (Doğrudan davet ettiğin arkadaş)</div></div>
-    </div>
-    <div class="ref-tier">
-      <div class="ref-ico">2</div>
-      <div><b>+5 Coin & +20% Speed</b><div style="font-size:12px;color:#dcfce7" data-i18n="refL2">2. Seviye (Arkadaşının davet ettiği kişi)</div></div>
-    </div>
-  </div>
+  <div class="promo" style="display:block"><b data-k="rw">Rewards (2 Levels)</b><div style="font-size:12px;margin-top:6px">1. Level: +10 Coins & +20% Speed<br>2. Level: +5 Coins & +20% Speed</div></div>
 </div>
 
 <div id="t-wl" class="tab">
+  <div class="card"><b>⬆️ <span data-k="dp">Deposit</span> USDT (TRC20)</b><div class="adr" onclick="cp(this.innerText)">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div><input type="number" id="da" placeholder="Min 10"><button class="btn bb" style="width:100%" onclick="rq('DEPOSIT')" data-k="dp">Deposit</button></div>
   <div class="card">
-    <b style="font-size:16px">⬆️ <span data-i18n="depTitle">USDT Yatır (TRC20)</span></b>
-    <div class="adr" onclick="cp(this.innerText)">TNLJc1jdcfEZiuH9zDAbeiftEY4mQHmnNp</div>
-    <small style="color:var(--m)" data-i18n="depNote">Adrese dokunarak kopyalayabilirsiniz (Min 10 USDT)</small>
-    <input type="number" id="da" placeholder="Min 10 USDT">
-    <button class="btn bb" style="width:100%" onclick="rq('DEPOSIT')" data-i18n="depSubmit">Yatırım Bildir</button>
-  </div>
-  <div class="card">
-    <div class="row" style="margin-bottom:8px">
-      <b style="font-size:16px">⬇️ <span data-i18n="wdTitle">USDT Çek</span></b>
-      <span class="pill" style="font-size:11px" id="wdProg">$0 / $10</span>
-    </div>
-    <div class="lock-banner" id="wdLockMsg">🔒 <span data-i18n="wdLockText">Para çekme işlemlerinin aktif olması için hesabınıza en az $10 USDT yatırım yapılmış olması gerekir.</span></div>
-    <input id="wa" placeholder="TRC20 Address">
-    <input type="number" id="wm" placeholder="Amount (USDT)">
-    <button class="btn bl" id="wdBtn" style="width:100%;animation:none" onclick="rq('WITHDRAW')" data-i18n="wdSubmit">Çekim Talebi Oluştur</button>
+    <div class="row"><b>⬇️ <span data-k="wd">Withdraw</span> (<span id="dp">0</span>/10$)</b></div>
+    <small id="wm2" style="color:#fca5a5;display:block;margin:6px 0" data-k="lk">Min $10 deposit required to unlock withdraw!</small>
+    <input id="wa" placeholder="TRC20 Address"><input type="number" id="wm" placeholder="Amount">
+    <button class="btn bl" id="wb" style="width:100%" onclick="rq('WITHDRAW')" data-k="wd">Withdraw</button>
   </div>
 </div>
 
 <div id="t-ad" class="tab">
   <div class="card">
-    <div class="row" style="margin-bottom:10px"><b>👑 Admin Panel</b><button class="btn bd" style="flex:0;padding:8px 12px" onclick="ldA()">🔄</button></div>
-    <div style="background:rgba(7,13,25,0.85);padding:10px;border-radius:12px;border:1px solid rgba(163,230,53,0.3);margin-bottom:12px">
-      <b style="font-size:13px;color:var(--l)">📈 BTC Fiyat & Grafik Yönetimi</b>
-      <div class="row" style="margin-top:4px">
-        <input type="number" id="abtcP" placeholder="BTC Fiyat (Örn: 95400)">
-        <input id="abtcC" placeholder="Değişim (Örn: +4.12%)">
-      </div>
-      <button class="btn bl" style="width:100%;padding:9px;font-size:13px;animation:none" onclick="svBtc()">💾 BTC Fiyatını Güncelle</button>
-    </div>
+    <div class="row" style="margin-bottom:8px"><b>👑 Admin</b><button class="btn bd" style="flex:0;padding:6px 12px" onclick="ldA()">🔄</button></div>
+    <div class="row"><input type="number" id="ap" placeholder="BTC Price"><input id="ac2" placeholder="+3.68%"></div>
+    <button class="btn bl" style="width:100%;padding:8px;margin-bottom:10px" onclick="svB()">💾 BTC Update</button>
     <div class="row" style="margin-bottom:10px">
-      <div style="flex:1;background:var(--bg);padding:8px;border-radius:10px;text-align:center"><small style="color:var(--m)">ONLINE</small><div style="font-weight:900;color:var(--l)" id="onl">0</div></div>
-      <div style="flex:1;background:var(--bg);padding:8px;border-radius:10px;text-align:center"><small style="color:var(--m)">ÜYE</small><div style="font-weight:900" id="uc">0</div></div>
-      <div style="flex:1;background:var(--bg);padding:8px;border-radius:10px;text-align:center"><small style="color:var(--m)">DEPOSİT</small><div style="font-weight:900;color:var(--b)" id="td">$0</div></div>
-      <div style="flex:1;background:var(--bg);padding:8px;border-radius:10px;text-align:center"><small style="color:var(--m)">BAKİYE</small><div style="font-weight:900" id="tb">$0</div></div>
+      <div style="flex:1;background:var(--bg);padding:6px;border-radius:8px;text-align:center"><small>ON</small><div id="onl">0</div></div>
+      <div style="flex:1;background:var(--bg);padding:6px;border-radius:8px;text-align:center"><small>USER</small><div id="uc">0</div></div>
+      <div style="flex:1;background:var(--bg);padding:6px;border-radius:8px;text-align:center"><small>DEP</small><div id="td">$0</div></div>
+      <div style="flex:1;background:var(--bg);padding:6px;border-radius:8px;text-align:center"><small>BAL</small><div id="tb">$0</div></div>
     </div>
-    <b style="font-size:13px;color:var(--m)">Bekleyen Talepler</b><div id="al" style="font-size:13px;margin:6px 0 12px"></div>
-    <b style="font-size:13px;color:var(--m)">Üye Güncelle</b>
+    <div id="al" style="font-size:13px;margin-bottom:10px"></div>
     <div class="row"><input id="au" placeholder="ID"><input type="number" id="ab2" placeholder="+/- $"><input type="number" id="ar" placeholder="+/- Ref"></div>
-    <button class="btn bb" style="width:100%;margin-bottom:8px" onclick="stU()">Update</button>
-    <button class="btn bd" style="width:100%;margin-bottom:12px;font-size:13px" onclick="syncRefs()">🔄 Eski Referansları Eşitle</button>
-    <b style="font-size:13px;color:var(--m)">Kayıtlı Üyeler</b><div class="ulist" id="ul"></div>
+    <button class="btn bb" style="width:100%;margin-bottom:6px" onclick="stU()">Update</button>
+    <button class="btn bd" style="width:100%;margin-bottom:8px;font-size:12px" onclick="syncRefs()">🔄 Sync Refs</button>
+    <div class="ulist" id="ul"></div>
   </div>
 </div>
 
-<div class="modal-bg" id="m-calc" onclick="if(event.target===this)closeModal('calc')">
-  <div class="modal">
-    <div class="row" style="margin-bottom:10px">
-      <b style="font-size:19px">📊 <span data-i18n="calcT">USDT Kâr Hesaplayıcı</span></b>
-      <button class="btn bd" style="flex:0;padding:6px 12px" onclick="closeModal('calc')">✕</button>
-    </div>
-    <p style="font-size:13px;color:var(--m);margin-bottom:10px" data-i18n="calcD">Tutar girin, 30 günlük tahmini kazım getirinizi ve günlük büyümeyi anında görün.</p>
-    <small style="color:var(--l);font-weight:700">USDT</small>
-    <input type="number" id="calcIn" value="10" oninput="updCalc()">
+<div class="mbg" id="m1" onclick="if(event.target==this)om(0)">
+  <div class="mdl">
+    <div class="row"><b>📊 USDT Calculator (30d)</b><button class="btn bd" style="flex:0;padding:5px 10px" onclick="om(0)">✕</button></div>
+    <input type="number" id="ci2" value="10" oninput="uc2()">
     <div class="row" style="margin-top:8px">
-      <div class="card" style="flex:1;margin:0;padding:10px;text-align:center"><small style="color:var(--m)">30 DAYS</small><div style="font-weight:900;color:var(--l);font-size:17px" id="cTot">$18.10</div></div>
-      <div class="card" style="flex:1;margin:0;padding:10px;text-align:center"><small style="color:var(--m)">PROFIT</small><div style="font-weight:900;color:#60a5fa;font-size:17px" id="cPrf">+$8.10</div></div>
-      <div class="card" style="flex:1;margin:0;padding:10px;text-align:center"><small style="color:var(--m)">DAILY</small><div style="font-weight:900;font-size:17px" id="cDay">+$0.27</div></div>
+      <div class="card" style="flex:1;margin:0;text-align:center"><small>30D</small><div style="color:var(--l);font-weight:900" id="ct">$18.10</div></div>
+      <div class="card" style="flex:1;margin:0;text-align:center"><small>PROFIT</small><div style="color:#60a5fa;font-weight:900" id="cf">+$8.10</div></div>
     </div>
-    <div class="calc-bars" id="cBars"></div>
-    <button class="btn bb" style="width:100%;margin-top:10px" onclick="closeModal('calc');go('wl',document.getElementById('nb-wl'))">⬆️ <span data-i18n="deposit">Yatır</span></button>
   </div>
 </div>
 
 <div class="nav">
-  <div class="nb" id="nb-tr" onclick="go('tr',this)"><span class="ic">📈</span><span data-i18n="navTrade">İşlem</span></div>
-  <div class="nb" id="nb-fr" onclick="go('fr',this)"><span class="ic">👥</span><span data-i18n="navFriends">Arkadaşlar</span></div>
-  <div class="nb nb-center on" id="nb-fm" onclick="go('fm',this)"><span class="ic">⚡</span>Farm</div>
-  <div class="nb" id="nb-gf" onclick="go('gf',this)"><span class="ic">🎁</span><span data-i18n="navGifts">Hediyeler</span></div>
-  <div class="nb" id="nb-wl" onclick="go('wl',this)"><span class="ic">👤</span><span data-i18n="navAccount">Hesap</span></div>
+  <div class="nb" id="nb1" onclick="go('tr',this)">📈<br><span data-k="tr">Trade</span></div>
+  <div class="nb" id="nb2" onclick="go('fr',this)">👥<br><span data-k="fr">Friends</span></div>
+  <div class="nb nbc on" id="nb3" onclick="go('fm',this)">⚡<br>Farm</div>
+  <div class="nb" id="nb5" onclick="go('gf',this)">🎁<br><span data-k="gf">Gifts</span></div>
+  <div class="nb" id="nb4" onclick="go('wl',this)">👤<br><span data-k="ac">Account</span></div>
 </div>
 
 <script>
-document.getElementById('st').innerText = "🔵";
-const sdk = document.createElement('script');
-sdk.src = "https://telegram.org" + "/js/telegram-web-app.js";
-document.head.appendChild(sdk);
-
-const DB = "https://firebaseio.com";
-const BOT = "NexaAIpulse_bot";
-const APP = "app";
-const ADMIN = "tuncay3615";
-
-let s = {bal:0, coins:0, refs:0, dep:0, lc:Date.now(), lg:0, la:Date.now(), refBy:"", name:""};
-let curLang = "tr";
-
-const I18N = {
-  tr:{
-    online:"çevrimiçi",claim:"Kârı Al",how:"Nasıl kazanılır?",
-    heroDesc:"USDT yatırın veya arkadaşlarınızı davet ederek saatlik kazım hızınızı kalıcı olarak artırın.",
-    coins:"Coin'ler",openBox:"Günlük Kutu Aç ↗",usdtBal:"USDT Bakiye",
-    deposit:"Yatır",withdraw:"Çek",promoT:"+20% Hız Bonusu",promoD:"Her davette saatlik geliri katla!",
-    winRate:"Başarılı İşlem",activeBot:"Aktif Bot",chartDesc:"Yapay zeka botu 7/24 otomatik alım-satım yaparak bakiyenize saatlik kâr üretir.",
-    giftTitle:"Hediyeleri aç, ücretsiz ödül kazan",dailyBox:"Günlük Şans Kutusu",dailyBoxDesc:"Her 24 saatte bir ücretsiz +$0.05 USDT ve +25 Coin kazanın!",openNow:"Kutuyu Şimdi Aç",
-    invTitle:"Arkadaşlarını davet et, saatlik geliri artır",copy:"Kopyala",inviteBtn:"Davet et",
-    refRewardT:"Her arkadaş için ödül (2 Seviye)",refL1:"1. Seviye (Doğrudan davet ettiğin arkadaş)",refL2:"2. Seviye (Arkadaşının davet ettiği kişi)",
-    depTitle:"USDT Yatır (TRC20)",depNote:"Adrese dokunarak kopyalayabilirsiniz (Min 10 USDT)",depSubmit:"Yatırım Bildir",
-    wdTitle:"USDT Çek",wdLockText:"Para çekme işlemlerinin aktif olması için hesabınıza en az $10 USDT yatırım yapılmış olması gerekir.",wdSubmit:"Çekim Talebi Oluştur",
-    calcT:"USDT Kâr Hesaplayıcı",calcD:"Tutar girin, 30 günlük tahmini kazım getirinizi ve günlük büyümeyi anında görün.",
-    navTrade:"İşlem",navFriends:"Arkadaşlar",navGifts:"Hediyeler",navAccount:"Hesap",
-    errMinDep:"Para çekme işlemini açmak için minimum $10 USDT yatırım yapmanız gerekmektedir!"
-  },
-  en:{
-    online:"online",claim:"Claim Profit",how:"How to earn?",
-    heroDesc:"Deposit USDT or invite friends to permanently boost your hourly mining speed.",
-    coins:"Coins",openBox:"Open Daily Box ↗",usdtBal:"USDT Balance",
-    deposit:"Deposit",withdraw:"Withdraw",promoT:"+20% Speed Bonus",promoD:"Multiply your hourly income with every invite!",
-    winRate:"Win Rate",activeBot:"Active Bot",chartDesc:"AI bot trades 24/7 automatically to generate hourly profit on your balance.",
-    giftTitle:"Open gifts, win free rewards",dailyBox:"Daily Lucky Box",dailyBoxDesc:"Win free +$0.05 USDT and +25 Coins every 24 hours!",openNow:"Open Box Now",
-    invTitle:"Invite friends, boost hourly income",copy:"Copy",inviteBtn:"Invite",
-    refRewardT:"Reward for each friend (2 Levels)",refL1:"1st Level (Direct invited friend)",refL2:"2nd Level (Friend of your friend)",
-    depTitle:"Deposit USDT (TRC20)",depNote:"Tap address to copy (Min 10 USDT)",depSubmit:"Submit Deposit",
-    wdTitle:"Withdraw USDT",wdLockText:"A minimum deposit of $10 USDT is required to unlock withdrawals.",wdSubmit:"Request Withdrawal",
-    calcT:"USDT Profit Calculator",calcD:"Enter an amount to see your estimated 30-day return and daily growth.",
-    navTrade:"Trade",navFriends:"Friends",navGifts:"Gifts",navAccount:"Account",
-    errMinDep:"Minimum $10 USDT deposit is required to unlock withdrawals!"
-  },
-  ru:{
-    online:"в сети",claim:"Забрать прибыль",how:"Как заработать?",
-    heroDesc:"Пополните USDT или приглашайте друзей, чтобы навсегда увеличить скорость майнинга.",
-    coins:"Монеты",openBox:"Открыть бокс ↗",usdtBal:"Баланс USDT",
-    deposit:"Пополнить",withdraw:"Вывести",promoT:"+20% Бонус скорости",promoD:"Увеличивайте почасовой доход за каждого друга!",
-    winRate:"Успешные сделки",activeBot:"Активный бот",chartDesc:"ИИ-бот торгует 24/7 автоматически и приносит почасовую прибыль на ваш баланс.",
-    giftTitle:"Открывайте подарки, получайте награды",dailyBox:"Ежедневный бокс удачи",dailyBoxDesc:"Получайте +$0.05 USDT и +25 монет каждые 24 часа!",openNow:"Открыть сейчас",
-    invTitle:"Приглашайте друзей, повышайте доход",copy:"Копировать",inviteBtn:"Пригласить",
-    refRewardT:"Награда за каждого друга (2 уровня)",refL1:"1-й уровень (Лично приглашенный друг)",refL2:"2-й уровень (Друг вашего друга)",
-    depTitle:"Пополнить USDT (TRC20)",depNote:"Нажмите на адрес для копирования (Мин. 10 USDT)",depSubmit:"Подтвердить депозит",
-    wdTitle:"Вывести USDT",wdLockText:"Для открытия вывода средств необходим минимальный депозит от $10 USDT.",wdSubmit:"Создать заявку на вывод",
-    calcT:"Калькулятор прибыли USDT",calcD:"Введите сумму, чтобы увидеть расчетный доход за 30 дней.",
-    navTrade:"Торги",navFriends:"Друзья",navGifts:"Подарки",navAccount:"Аккаунт",
-    errMinDep:"Для разблокировки вывода средств требуется депозит минимум $10 USDT!"
-  },
-  es:{
-    online:"en línea",claim:"Reclamar",how:"¿Cómo ganar?",
-    heroDesc:"Deposita USDT o invita amigos para aumentar permanentemente tu velocidad por hora.",
-    coins:"Monedas",openBox:"Abrir Caja ↗",usdtBal:"Saldo USDT",
-    deposit:"Depositar",withdraw:"Retirar",promoT:"+20% Bono Velocidad",promoD:"¡Multiplica tus ingresos por hora con cada invitado!",
-    winRate:"Tasa de éxito",activeBot:"Bot Activo",chartDesc:"El bot de IA opera 24/7 automáticamente generando ganancias cada hora.",
-    giftTitle:"Abre regalos, gana premios gratis",dailyBox:"Caja Diaria de la Suerte",dailyBoxDesc:"¡Gana +$0.05 USDT y +25 Monedas gratis cada 24 horas!",openNow:"Abrir Caja Ahora",
-    invTitle:"Invita amigos, aumenta tus ingresos",copy:"Copiar",inviteBtn:"Invitar",
-    refRewardT:"Recompensa por amigo (2 Niveles)",refL1:"Nivel 1 (Amigo invitado directamente)",refL2:"Nivel 2 (Amigo de tu amigo)",
-    depTitle:"Depositar USDT (TRC20)",depNote:"Toca la dirección para copiar (Mín 10 USDT)",depSubmit:"Enviar Depósito",
-    wdTitle:"Retirar USDT",wdLockText:"Se requiere un depósito mínimo de $10 USDT para habilitar los retiros.",wdSubmit:"Solicitar Retiro",
-    calcT:"Calculadora de Ganancias",calcD:"Ingresa un monto para ver tu retorno estimado a 30 días.",
-    navTrade:"Trading",navFriends:"Amigos",navGifts:"Regalos",navAccount:"Cuenta",
-    errMinDep:"¡Se requiere un depósito mínimo de $10 USDT para desbloquear los retiros!"
-  },
-  ar:{
-    online:"متصل",claim:"جمع الأرباح",how:"كيف تربح؟",
-    heroDesc:"قم بإيداع USDT أو ادعُ أصدقاءك لزيادة سرعة التعدين في الساعة بشكل دائم.",
-    coins:"العملات",openBox:"افتح الصندوق ↗",usdtBal:"رصيد USDT",
-    deposit:"إيداع",withdraw:"سحب",promoT:"+20% مكافأة السرعة",promoD:"ضاعف دخلك في الساعة مع كل دعوة!",
-    winRate:"نسبة النجاح",activeBot:"البوت النشط",chartDesc:"يتداول بوت الذكاء الاصطناعي تلقائياً على مدار الساعة لتحقيق أرباح لرصيدك.",
-    giftTitle:"افتح الهدايا واربح مكافآت مجانية",dailyBox:"صندوق الحظ اليومي",dailyBoxDesc:"اربح +$0.05 USDT و +25 عملة مجاناً كل 24 ساعة!",openNow:"افتح الصندوق الآن",
-    invTitle:"ادعُ أصدقاءك وزد دخلك في الساعة",copy:"نسخ",inviteBtn:"دعوة",
-    refRewardT:"مكافأة لكل صديق (مستويان)",refL1:"المستوى الأول (صديق دعوته مباشرة)",refL2:"المستوى الثاني (صديق صديقك)",
-    depTitle:"إيداع USDT (TRC20)",depNote:"اضغط على العنوان للنسخ (الحد الأدنى 10 USDT)",depSubmit:"تأكيد الإيداع",
-    wdTitle:"سحب USDT",wdLockText:"مطلوب إيداع 10 USDT على الأقل لتفعيل عمليات السحب.",wdSubmit:"طلب سحب",
-    calcT:"حاسبة أرباح USDT",calcD:"أدخل المبلغ لمعرفة العائد التقديري لمدة 30 يوماً.",
-    navTrade:"تداول",navFriends:"الأصدقاء",navGifts:"الهدايا",navAccount:"الحساب",
-    errMinDep:"يجب إيداع 10 USDT على الأقل لتفعيل السحب!"
-  }
+const sdk=document.createElement('script');sdk.src="https://telegram.org"+"/js/telegram-web-app.js";document.head.appendChild(sdk);
+const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com",BOT="NexaAIpulse_bot",APP="app",ADMIN="tuncay3615";
+let s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,la:Date.now(),refBy:"",name:""},lg="tr";
+const T={
+  tr:{on:"çevrimiçi",cl:"Kârı Al",hw:"Hesapla",cn:"Coin",dp:"Yatır",wd:"Çek",pr:"+20% Hız Bonusu",prd:"Arkadaş davet et, geliri katla!",gb:"Günlük Kutu",op:"Kutuyu Aç",iv:"Arkadaş Davet Et",cp:"Kopyala",in:"Davet Et",rw:"Ödüller (2 Seviye)",lk:"Çekim için minimum $10 yatırım şarttır!",tr:"İşlem",fr:"Arkadaşlar",gf:"Hediyeler",ac:"Hesap"},
+  en:{on:"online",cl:"Claim",hw:"Calc",cn:"Coins",dp:"Deposit",wd:"Withdraw",pr:"+20% Speed Bonus",prd:"Invite friends & boost income!",gb:"Daily Box",op:"Open Box",iv:"Invite Friends",cp:"Copy",in:"Invite",rw:"Rewards (2 Levels)",lk:"Min $10 deposit required to unlock withdraw!",tr:"Trade",fr:"Friends",gf:"Gifts",ac:"Account"},
+  ru:{on:"онлайн",cl:"Забрать",hw:"Расчет",cn:"Монеты",dp:"Депозит",wd:"Вывод",pr:"+20% Бонус",prd:"Приглашай друзей!",gb:"Бокс дня",op:"Открыть",iv:"Пригласить друзей",cp:"Копия",in:"Пригласить",rw:"Награды (2 уровня)",lk:"Для вывода нужен депозит от $10!",tr:"Торги",fr:"Друзья",gf:"Подарки",ac:"Аккаунт"},
+  es:{on:"en línea",cl:"Reclamar",hw:"Calc",cn:"Monedas",dp:"Depositar",wd:"Retirar",pr:"+20% Bono",prd:"¡Invita amigos!",gb:"Caja Diaria",op:"Abrir",iv:"Invitar Amigos",cp:"Copiar",in:"Invitar",rw:"Premios (2 Niveles)",lk:"¡Depósito mínimo de $10 para retirar!",tr:"Trading",fr:"Amigos",gf:"Regalos",ac:"Cuenta"},
+  ar:{on:"متصل",cl:"جمع",hw:"حاسبة",cn:"عملات",dp:"إيداع",wd:"سحب",pr:"+20% مكافأة",prd:"ادعُ أصدقاءك!",gb:"صندوق اليوم",op:"افتح",iv:"دعوة الأصدقاء",cp:"نسخ",in:"دعوة",rw:"المكافآت",lk:"مطلوب إيداع 10$ للسحب!",tr:"تداول",fr:"أصدقاء",gf:"هدايا",ac:"حساب"}
 };
+window.sl=l=>{if(!T[l])l="en";lg=l;ls.value=l;document.body.dir=l=="ar"?"rtl":"ltr";document.querySelectorAll('[data-k]').forEach(e=>{let k=e.getAttribute('data-k');if(T[l][k])e.innerText=T[l][k];});};
+const num=(v,d=0)=>{const n=Number(v);return Number.isFinite(n)?n:d;};
+const clean=d=>({bal:num(d?.bal),coins:num(d?.coins),refs:num(d?.refs),dep:num(d?.dep),lc:num(d?.lc,Date.now()),lg:num(d?.lg),la:num(d?.la,Date.now()),refBy:String(d?.refBy||""),name:String(d?.name||"")});
+window.om=x=>{m1.classList.toggle('on',!!x);if(x)uc2();};
+window.uc2=()=>{let v=Math.max(0,num(ci2.value,10)),p=v*0.81;ct.innerText="$"+(v+p).toFixed(2);cf.innerText="+$"+p.toFixed(2);};
+window.tf=i=>{const P=["10,110 50,80 90,95 130,50 170,70 210,35 250,45 290,20","10,120 60,90 120,100 180,60 240,40 290,15","10,125 80,105 150,85 220,50 290,10"];gl.setAttribute('points',P[i]||P[0]);};
+function getRef(tg){let r=tg?.initDataUnsafe?.start_param||"";if(!r&&tg?.initData){try{r=new URLSearchParams(tg.initData).get("start_param")||""}catch(e){}}if(!r){const p=new URLSearchParams(location.search);r=p.get("tgWebAppStartParam")||p.get("startapp")||p.get("ref")||""}return String(r).replace(/^ref_/i,"").trim();}
 
-window.setLang = function(l) {
-  if (!I18N[l]) l = "en";
-  curLang = l;
-  localStorage.setItem('nx_lang', l);
-  document.getElementById('langSel').value = l;
-  document.body.dir = (l === 'ar' ? 'rtl' : 'ltr');
-  document.querySelectorAll('[data-i18n]').forEach(function(el) {
-    const k = el.getAttribute('data-i18n');
-    if (I18N[l][k]) el.innerText = I18N[l][k];
-  });
-};
+async function run(){
+  const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();}
+  const u=tg?.initDataUnsafe?.user,uid=String(u?.id||localStorage.getItem('id')||Math.floor(1e5+Math.random()*9e5));
+  const uname=u?.first_name||"Member";
+  sl((u?.language_code||"tr").slice(0,2).toLowerCase());
+  localStorage.setItem('id',uid);un.innerText=uname+" • "+uid;
+  if(u?.photo_url)av.innerHTML=`<img src="${u.photo_url}">`;else av.innerText=uname[0]||"N";
+  const isA=String(u?.username||"").toLowerCase()===ADMIN;
+  if(isA){lv.innerText="👑 Admin";lv.onclick=()=>go('ad');}
+  window.rl="https://"+"t.me/"+BOT+"/"+APP+"?startapp=ref_"+uid;rb.innerText=rl;
+  const sp=getRef(tg);
 
-const TF_DATA = [
-  {pts:"10,125 45,95 75,115 110,65 145,85 180,45 215,60 255,25 305,35", dots:[[45,95,0],[75,115,1],[110,65,0],[145,85,1],[180,45,0],[255,25,1]]},
-  {pts:"10,130 50,110 90,118 130,80 170,92 210,50 250,40 305,18", dots:[[50,110,1],[90,118,0],[130,80,1],[170,92,0],[250,40,1]]},
-  {pts:"10,135 60,120 110,100 160,108 210,68 260,45 305,15", dots:[[60,120,1],[110,100,1],[160,108,0],[210,68,1],[305,15,1]]}
-];
+  window.cp=x=>{if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>alert("Copied!"));};
+  window.sh=()=>{const url="https://"+"t.me/share/url?url="+encodeURIComponent(rl)+"&text="+encodeURIComponent("Join NexaAI!");if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');};
+  window.go=(i,e)=>{document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+i).classList.add('on');if(e)e.classList.add('on');if(i=='ad')ldA();else{refU();ldB();}};
 
-window.setTf = function(idx, btn) {
-  hap();
-  document.querySelectorAll('.tf-btn').forEach(b => b.classList.remove('on'));
-  btn.classList.add('on');
-  const d = TF_DATA[idx] || TF_DATA[0];
-  document.getElementById('chartLine').setAttribute('points', d.pts);
-  document.getElementById('chartPts').innerHTML = d.dots.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="${p[2]?'#22c55e':'#ef4444'}"/>`).join('');
-};
-
-function num(v, def = 0) {
-  const n = Number(v);
-  return Number.isFinite(n) ? n : def;
-}
-
-function clean(d) {
-  return {
-    bal: num(d?.bal, 0),
-    coins: num(d?.coins, 0),
-    refs: num(d?.refs, 0),
-    dep: num(d?.dep, 0),
-    lc: num(d?.lc, Date.now()),
-    lg: num(d?.lg, 0),
-    la: num(d?.la, Date.now()),
-    refBy: String(d?.refBy || ""),
-    name: String(d?.name || "")
-  };
-}
-
-function getRef(tg) {
-  let r = tg?.initDataUnsafe?.start_param || "";
-  if (!r && tg?.initData) {
-    try { r = new URLSearchParams(tg.initData).get("start_param") || ""; } catch (e) {}
-  }
-  if (!r) {
-    const p = new URLSearchParams(location.search);
-    r = p.get("tgWebAppStartParam") || p.get("startapp") || p.get("ref") || "";
-  }
-  return String(r).replace(/^ref_/i, "").trim();
-}
-
-function hap(t = 'light') {
-  try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred(t); } catch (e) {}
-}
-
-function popTxt(txt) {
-  const d = document.createElement('div');
-  d.className = 'float-txt';
-  d.innerText = txt;
-  document.body.appendChild(d);
-  setTimeout(() => d.remove(), 1100);
-}
-
-window.openModal = function(id) {
-  hap();
-  document.getElementById('m-' + id).classList.add('on');
-  if (id === 'calc') updCalc();
-};
-
-window.closeModal = function(id) {
-  document.getElementById('m-' + id).classList.remove('on');
-};
-
-window.updCalc = function() {
-  const v = Math.max(0, num(document.getElementById('calcIn').value, 10));
-  const daily = v * 0.027;
-  const prof = daily * 30;
-  document.getElementById('cTot').innerText = "$" + (v + prof).toFixed(2);
-  document.getElementById('cPrf').innerText = "+$" + prof.toFixed(2);
-  document.getElementById('cDay').innerText = "+$" + daily.toFixed(2);
-  let html = "";
-  for (let i = 1; i <= 24; i++) {
-    const h = 20 + Math.round((i / 24) * 80);
-    html += `<div style="height:${h}%"></div>`;
-  }
-  document.getElementById('cBars').innerHTML = html;
-};
-
-setInterval(() => {
-  const el = document.getElementById('liveCnt');
-  if (el) el.innerText = (8810 + Math.floor(Math.random() * 65)).toLocaleString('tr-TR');
-}, 4000);
-
-let started = false;
-async function run() {
-  if (started) return;
-  started = true;
-
-  const tg = window.Telegram?.WebApp;
-  if (tg) {
-    tg.ready();
-    tg.expand();
-    try { tg.setHeaderColor('#070d19'); tg.setBackgroundColor('#070d19'); } catch (e) {}
-  }
-
-  const u = tg?.initDataUnsafe?.user;
-  const uid = String(u?.id || localStorage.getItem('id') || Math.floor(1e5 + Math.random() * 9e5));
-  const uname = u?.first_name || "Member";
-  const savedL = localStorage.getItem('nx_lang') || (u?.language_code ? u.language_code.slice(0, 2).toLowerCase() : "tr");
-  setLang(I18N[savedL] ? savedL : "en");
-
-  localStorage.setItem('id', uid);
-  un.innerText = uname + " • " + uid;
-  if (u?.photo_url) {
-    uav.innerHTML = `<img src="${u.photo_url}">`;
-  } else {
-    uav.innerText = uname.charAt(0).toUpperCase();
-  }
-
-  const isA = String(u?.username || "").toLowerCase() === ADMIN;
-  if (isA) {
-    lv.innerText = "👑 Admin";
-    lv.onclick = () => go('ad');
-  }
-
-  window.rl = "https://t.me" + BOT + "/" + APP + "?startapp=ref_" + uid;
-  rb.innerText = rl;
-  const sp = getRef(tg);
-
-  window.cp = x => {
-    hap();
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(x).then(() => alert("Copied!"));
-    } else {
-      const e = document.createElement('textarea');
-      e.value = x;
-      document.body.appendChild(e);
-      e.select();
-      document.execCommand('copy');
-      document.body.removeChild(e);
-      alert("Copied!");
-    }
+  const spd=()=>0.0144*(1+num(s.refs)*0.2);
+  setInterval(()=>{const p=(Math.max(0,Date.now()-num(s.lc,Date.now()))/36e5*spd()).toFixed(9).split('.');ci.innerText=p[0];cd.innerText=p[1];},100);
+  const ping=()=>fetch(`${DB}/users/${uid}.json`,{method:'PATCH',body:JSON.stringify({la:Date.now(),name:uname})}).catch(()=>{});
+  const sv=()=>fetch(`${DB}/users/${uid}.json`,{method:'PATCH',body:JSON.stringify({bal:num(s.bal),coins:num(s.coins),dep:num(s.dep),lc:num(s.lc,Date.now()),lg:num(s.lg),la:Date.now(),refBy:s.refBy||"",name:uname})});
+  const ui=()=>{
+    let spn=spd();hb.innerText=num(s.bal).toFixed(4);uv.innerText=num(s.bal).toFixed(2);cv.innerText=num(s.coins);
+    hr.innerText="$"+spn.toFixed(4)+"/h";dy.innerText="$"+(spn*24).toFixed(2)+"/d";mo.innerText="$"+(spn*720).toFixed(2)+"/m";
+    ml.innerText=(2+num(s.refs)*0.4).toFixed(1)+"x";rc.innerText=num(s.refs)+" Invites";dp.innerText=num(s.dep);
+    let ok=num(s.dep)>=10;wm2.style.display=ok?"none":"block";wb.classList.toggle('lk',!ok);
+    if(!isA)lv.innerText="★ Level "+(1+Math.floor((num(s.refs)+num(s.dep))/2));
   };
 
-  window.sh = () => {
-    hap();
-    const url = "https://t.me" + encodeURIComponent(rl) + "&text=" + encodeURIComponent("Join NexaAI!");
-    if (tg?.openTelegramLink) tg.openTelegramLink(url);
-    else window.open(url, '_blank');
-  };
+  window.ldB=async()=>{try{const c=await(await fetch(`${DB}/config/btc.json`)).json();if(c?.price){bp.innerText=Number(c.price).toLocaleString();if(window.ap)ap.value=c.price;}if(c?.chg){bc.innerText=c.chg;if(window.ac2)ac2.value=c.chg;}}catch(e){}};
+  window.svB=async()=>{await fetch(`${DB}/config/btc.json`,{method:'PUT',body:JSON.stringify({price:num(ap.value,94820),chg:ac2.value||"+3.68%"})});ldB();alert("OK");};
 
-  window.go = (i, e) => {
-    hap();
-    document.querySelectorAll('.tab,.nb').forEach(x => x.classList.remove('on'));
-    document.getElementById('t-' + i).classList.add('on');
-    if (e) e.classList.add('on');
-    if (i == 'ad') ldA();
-    else { refU(); ldBtc(); }
-  };
-
-  const spd = () => 0.0144 * (1 + num(s.refs, 0) * 0.2);
-  setInterval(() => {
-    const diff = Math.max(0, Date.now() - num(s.lc, Date.now()));
-    const val = (diff / 36e5) * spd();
-    const p = (Number.isFinite(val) ? val : 0).toFixed(9).split('.');
-    ci.innerText = p[0] || "0";
-    cd.innerText = p[1] || "000000000";
-  }, 100);
-
-  const ping = () => fetch(`${DB}/users/${uid}.json`, {method:'PATCH', body:JSON.stringify({la:Date.now(), name:uname})}).catch(() => {});
-  const sv = () => fetch(`${DB}/users/${uid}.json`, {method:'PATCH', body:JSON.stringify({bal:num(s.bal), coins:num(s.coins), dep:num(s.dep), lc:num(s.lc, Date.now()), lg:num(s.lg), la:Date.now(), refBy:s.refBy||"", name:uname})});
-
-  const ui = () => {
-    const spNow = spd();
-    hb.innerText = num(s.bal).toFixed(4);
-    uv.innerText = num(s.bal).toFixed(2);
-    cv.innerText = num(s.coins);
-    hr.innerText = "$" + spNow.toFixed(4) + "/h";
-    dy.innerText = "$" + (spNow * 24).toFixed(2) + "/d";
-    mo.innerText = "$" + (spNow * 720).toFixed(2) + "/m";
-    ml.innerText = (2 + num(s.refs) * 0.4).toFixed(1) + "x";
-    rc.innerText = num(s.refs) + " Invites";
-
-    const depNow = num(s.dep);
-    const unlocked = depNow >= 10;
-    wdProg.innerText = "$" + depNow.toFixed(0) + " / $10";
-    wdProg.style.background = unlocked ? "linear-gradient(135deg,#a3e635,#65a30d)" : "#334155";
-    wdProg.style.color = unlocked ? "#052e16" : "#fff";
-    wdLockMsg.style.display = unlocked ? "none" : "block";
-    if (unlocked) wdBtn.classList.remove('btn-locked');
-    else wdBtn.classList.add('btn-locked');
-
-    if (!isA) lv.innerText = "★ Level " + (1 + Math.floor((num(s.refs) + depNow) / 2));
-  };
-
-  window.ldBtc = async () => {
-    try {
-      const cfg = await (await fetch(`${DB}/config/btc.json`)).json();
-      if (cfg) {
-        if (cfg.price) {
-          btcP.innerText = Number(cfg.price).toLocaleString('en-US');
-          if (document.getElementById('abtcP')) abtcP.value = cfg.price;
-        }
-        if (cfg.chg) {
-          btcC.innerText = cfg.chg;
-          btcC.style.color = String(cfg.chg).includes('-') ? '#ef4444' : '#4ade80';
-          if (document.getElementById('abtcC')) abtcC.value = cfg.chg;
-        }
-      }
-    } catch (e) {}
-  };
-
-  window.svBtc = async () => {
-    const price = num(abtcP.value, 94820);
-    const chg = String(abtcC.value || "+3.68%").trim();
-    await fetch(`${DB}/config/btc.json`, {method:'PUT', body:JSON.stringify({price, chg})});
-    ldBtc();
-    alert("BTC Fiyatı güncellendi!");
-  };
-
-  async function addRef(inv) {
-    if (!inv || inv === uid) return false;
-    const ir = await (await fetch(`${DB}/users/${inv}.json`)).json();
-    if (!ir) return false;
-    s.refBy = inv;
-    await fetch(`${DB}/users/${inv}.json`, {method:'PATCH', body:JSON.stringify({refs:num(ir.refs)+1, coins:num(ir.coins)+10})});
-    if (ir.refBy && ir.refBy !== uid && ir.refBy !== inv) {
-      const up = await (await fetch(`${DB}/users/${ir.refBy}.json`)).json();
-      if (up) await fetch(`${DB}/users/${ir.refBy}.json`, {method:'PATCH', body:JSON.stringify({refs:num(up.refs)+1, coins:num(up.coins)+5})});
-    }
+  async function addRef(inv){
+    if(!inv||inv===uid)return false;
+    const ir=await(await fetch(`${DB}/users/${inv}.json`)).json();if(!ir)return false;
+    s.refBy=inv;
+    await fetch(`${DB}/users/${inv}.json`,{method:'PATCH',body:JSON.stringify({refs:num(ir.refs)+1,coins:num(ir.coins)+10})});
+    if(ir.refBy&&ir.refBy!==uid&&ir.refBy!==inv){const up=await(await fetch(`${DB}/users/${ir.refBy}.json`)).json();if(up)await fetch(`${DB}/users/${ir.refBy}.json`,{method:'PATCH',body:JSON.stringify({refs:num(up.refs)+1,coins:num(up.coins)+5})});}
     return true;
   }
 
-  window.refU = async () => {
-    try {
-      const d = await (await fetch(`${DB}/users/${uid}.json`)).json();
-      if (d) { s = clean(d); ui(); }
-    } catch (e) {}
-  };
+  window.refU=async()=>{try{const d=await(await fetch(`${DB}/users/${uid}.json`)).json();if(d){s=clean(d);ui();}}catch(e){}};
+  window.clm=async()=>{await refU();const m=Math.max(0,Date.now()-num(s.lc,Date.now()))/36e5*spd();if(m<1e-6)return;s.bal=+(num(s.bal)+m).toFixed(6);s.lc=Date.now();ui();await sv();};
+  window.gft=async()=>{if(Date.now()-num(s.lg)<864e5)return alert("Wait 24h");await refU();s.bal=+(num(s.bal)+0.05).toFixed(6);s.coins=num(s.coins)+25;s.lg=Date.now();ui();await sv();alert("+$0.05!");};
+  window.rq=async(tp)=>{await refU();const amt=num(tp=='DEPOSIT'?da.value:wm.value),inf=tp=='DEPOSIT'?'Deposit':wa.value;if(tp=='DEPOSIT'&&amt<10)return alert("Min 10");if(tp=='WITHDRAW'){if(num(s.dep)<10)return alert(T[lg].lk);if(amt<=0||amt>num(s.bal)||!inf)return alert("Error");s.bal=+(num(s.bal)-amt).toFixed(6);}const id="r"+Date.now();await fetch(`${DB}/reqs/${id}.json`,{method:'PUT',body:JSON.stringify({id,tp,uid,amt,inf,st:'p'})});ui();await sv();alert("OK");};
 
-  window.clm = async () => {
-    hap('medium');
-    await refU();
-    const m = (Math.max(0, Date.now() - num(s.lc, Date.now())) / 36e5) * spd();
-    if (m < 1e-6) return;
-    s.bal = +(num(s.bal) + m).toFixed(6);
-    s.lc = Date.now();
-    popTxt("+$" + m.toFixed(5) + " USDT");
-    ui();
-    await sv();
+  window.ldA=async()=>{
+    ldB();const [rqR,usR]=await Promise.all([fetch(`${DB}/reqs.json`),fetch(`${DB}/users.json`)]);
+    const d=await rqR.json()||{},us=await usR.json()||{},ent=Object.entries(us),now=Date.now();
+    let tD=0,tB=0,on=0;ent.forEach(([,v])=>{tD+=num(v.dep);tB+=num(v.bal);if(v.la&&(now-num(v.la))<6e4)on++;});
+    onl.innerText="🟢"+on;uc.innerText=ent.length;td.innerText="$"+tD.toFixed(0);tb.innerText="$"+tB.toFixed(2);
+    al.innerHTML=Object.values(d).filter(x=>x.st=='p').map(r=>`<div class="card" style="background:var(--bg);padding:8px">${r.tp} <b>$${r.amt}</b> (${r.uid})<br><small>${r.inf}</small><div class="row" style="margin-top:6px"><button class="btn bl" style="padding:6px" onclick="ac('${r.id}','o')">✔</button><button class="btn br" style="padding:6px" onclick="ac('${r.id}','n')">✕</button></div></div>`).join('')||"Talep yok";
+    ent.sort((a,b)=>num(b[1].la)-num(a[1].la));
+    ul.innerHTML=ent.map(([id,v])=>`<div class="uitem" onclick="au.value='${id}'"><div class="row"><b>${(v.la&&(now-num(v.la))<6e4)?'🟢':'⚪'} ${v.name||id} (${id})</b><b style="color:var(--l)">$${num(v.bal).toFixed(2)}</b></div><small style="color:var(--m)">Dep:$${num(v.dep)} Ref:${num(v.refs)} Coin:${num(v.coins)}</small></div>`).join('');
   };
+  window.syncRefs=async()=>{const us=await(await fetch(`${DB}/users.json`)).json()||{},c={};Object.entries(us).forEach(([id,v])=>{const l1=String(v.refBy||"").trim();if(l1&&us[l1]&&l1!==id){c[l1]=(c[l1]||0)+1;const l2=String(us[l1].refBy||"").trim();if(l2&&us[l2]&&l2!==id&&l2!==l1)c[l2]=(c[l2]||0)+1;}});let up=0;for(const[id,n]of Object.entries(c)){if(n>num(us[id].refs)){await fetch(`${DB}/users/${id}.json`,{method:'PATCH',body:JSON.stringify({refs:n})});up++;}}alert(up+" updated");ldA();refU();};
+  window.ac=async(id,st)=>{const r=await(await fetch(`${DB}/reqs/${id}.json`)).json();await fetch(`${DB}/reqs/${id}.json`,{method:'PATCH',body:JSON.stringify({st})});const u=await(await fetch(`${DB}/users/${r.uid}.json`)).json();if(st=='o'&&r.tp=='DEPOSIT')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({dep:num(u.dep)+num(r.amt),bal:num(u.bal)+num(r.amt)})});if(st=='n'&&r.tp=='WITHDRAW')await fetch(`${DB}/users/${r.uid}.json`,{method:'PATCH',body:JSON.stringify({bal:+(num(u.bal)+num(r.amt)).toFixed(6)})});ldA();};
+  window.stU=async()=>{const u=await(await fetch(`${DB}/users/${au.value}.json`)).json();if(!u)return alert("Yok");await fetch(`${DB}/users/${au.value}.json`,{method:'PATCH',body:JSON.stringify({bal:num(u.bal)+num(ab2.value),refs:num(u.refs)+num(ar.value)})});alert("OK");ldA();};
 
-  window.gft = async () => {
-    hap('medium');
-    if (Date.now() - num(s.lg) < 864e5) return alert("24h cooldown!");
-    await refU();
-    s.bal = +(num(s.bal) + 0.05).toFixed(6);
-    s.coins = num(s.coins) + 25;
-    s.lg = Date.now();
-    popTxt("+$0.05 & +25 Coin!");
-    ui();
-    await sv();
-    alert("+$0.05 USDT & +25 Coin!");
-  };
-
-  window.rq = async (tp) => {
-    hap('medium');
-    await refU();
-    const amt = num(tp == 'DEPOSIT' ? da.value : wm.value);
-    const inf = tp == 'DEPOSIT' ? 'Deposit' : wa.value.trim();
-    if (tp == 'DEPOSIT' && amt < 10) return alert("Min 10 USDT!");
-    if (tp == 'WITHDRAW') {
-      if (num(s.dep) < 10) return alert(I18N[curLang].errMinDep);
-      if (amt <= 0 || amt > num(s.bal) || !inf) return alert("Insufficient balance or invalid TRC20 address!");
-      s.bal = +(num(s.bal) - amt).toFixed(6);
-    }
-    const id = "r" + Date.now();
-    await fetch(`${DB}/reqs/${id}.json`, {method:'PUT', body:JSON.stringify({id, tp, uid, amt, inf, st:'p'})});
-    ui();
-    await sv();
-    alert("OK!");
-  };
-
-  window.ldA = async () => {
-    ldBtc();
-    const [rqR, usR] = await Promise.all([fetch(`${DB}/reqs.json`), fetch(`${DB}/users.json`)]);
-    const d = await rqR.json() || {};
-    const us = await usR.json() || {};
-    const ent = Object.entries(us);
-    const now = Date.now();
-    let tD = 0, tB = 0, on = 0;
-    ent.forEach(([, v]) => {
-      tD += num(v.dep);
-      tB += num(v.bal);
-      if (v.la && (now - num(v.la)) < 6e4) on++;
-    });
-    onl.innerText = "🟢 " + on;
-    uc.innerText = ent.length;
-    td.innerText = "$" + tD.toFixed(0);
-    tb.innerText = "$" + tB.toFixed(2);
-    al.innerHTML = Object.values(d).filter(x => x.st == 'p').map(r => `<div class="card" style="background:var(--bg);padding:10px;margin-bottom:6px">${r.tp} <b>$${r.amt}</b> (${r.uid})<br><small style="color:var(--m)">${r.inf}</small><div class="row" style="margin-top:6px"><button class="btn bl" style="padding:8px;animation:none" onclick="ac('${r.id}','o')">✔</button><button class="btn br" style="padding:8px" onclick="ac('${r.id}','n')">✕</button></div></div>`).join('') || "Talep yok";
-    ent.sort((a, b) => (num(b[1].la) - num(a[1].la)));
-    ul.innerHTML = ent.map(([id, v]) => `<div class="uitem" onclick="au.value='${id}'"><div class="row"><b>${(v.la && (now - num(v.la)) < 6e4) ? '🟢' : '⚪'} ${v.name || id} (${id})</b><b style="color:var(--l)">$${num(v.bal).toFixed(2)}</b></div><div class="row" style="color:var(--m);font-size:12px;margin-top:4px"><span>Dep:$${num(v.dep)}</span><span>Ref:${num(v.refs)}</span><span>Coin:${num(v.coins)}</span></div></div>`).join('') || "Üye yok";
-  };
-
-  window.syncRefs = async () => {
-    const us = await (await fetch(`${DB}/users.json`)).json() || {};
-    const c = {};
-    Object.entries(us).forEach(([id, v]) => {
-      const l1 = String(v.refBy || "").trim();
-      if (l1 && us[l1] && l1 !== id) {
-        c[l1] = (c[l1] || 0) + 1;
-        const l2 = String(us[l1].refBy || "").trim();
-        if (l2 && us[l2] && l2 !== id && l2 !== l1) c[l2] = (c[l2] || 0) + 1;
-      }
-    });
-    let up = 0;
-    for (const [id, n] of Object.entries(c)) {
-      if (n > num(us[id].refs)) {
-        await fetch(`${DB}/users/${id}.json`, {method:'PATCH', body:JSON.stringify({refs:n})});
-        up++;
-      }
-    }
-    alert(up + " üye güncellendi.");
-    ldA();
-    refU();
-  };
-
-  window.ac = async (id, st) => {
-    const r = await (await fetch(`${DB}/reqs/${id}.json`)).json();
-    await fetch(`${DB}/reqs/${id}.json`, {method:'PATCH', body:JSON.stringify({st})});
-    const u = await (await fetch(`${DB}/users/${r.uid}.json`)).json();
-    if (st == 'o' && r.tp == 'DEPOSIT') {
-      await fetch(`${DB}/users/${r.uid}.json`, {method:'PATCH', body:JSON.stringify({dep:num(u.dep)+num(r.amt), bal:num(u.bal)+num(r.amt)})});
-    }
-    if (st == 'n' && r.tp == 'WITHDRAW') {
-      await fetch(`${DB}/users/${r.uid}.json`, {method:'PATCH', body:JSON.stringify({bal:+(num(u.bal)+num(r.amt)).toFixed(6)})});
-    }
-    ldA();
-  };
-
-  window.stU = async () => {
-    const u = await (await fetch(`${DB}/users/${au.value}.json`)).json();
-    if (!u) return alert("Yok");
-    await fetch(`${DB}/users/${au.value}.json`, {method:'PATCH', body:JSON.stringify({bal:num(u.bal)+num(ab2.value), refs:num(u.refs)+num(ar.value)})});
-    alert("OK");
-    ldA();
-  };
-
-  try {
-    const r = await fetch(`${DB}/users/${uid}.json`);
-    if (!r.ok) throw 0;
-    const d = await r.json();
-    if (d) {
-      s = clean(d);
-      if (!s.refBy && sp && sp !== uid && await addRef(sp)) await sv();
-      
+  try{
+    const r=await fetch(`${DB}/users/${uid}.json`);if(!r.ok)throw 0;const d=await r.json();
+    if(d){s=clean(d);if(!s.refBy&&sp&&sp!==uid&&await addRef(sp))await sv();else await sv();}
+    else{s.lc=Date.now();s.la=Date.now();s.name=uname;if(sp&&sp!==uid)await addRef(sp);await fetch(`${DB}/users/${uid}.json`,{method:'PUT',body:JSON.stringify(s)});}
+    setInterval(ping,3e4);st.innerText="🟢";ui();ldB();
+  }catch(e){st.innerText="🔴";}
+}
+sdk.onload=run;sdk.onerror=run;
+</script>
+</body>
+</html>
