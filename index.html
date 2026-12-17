@@ -47,12 +47,14 @@ body{background:radial-gradient(circle at 50% -10%,#172b56,#070d19 55%);color:#f
 .adr{background:var(--bg);padding:10px;border-radius:10px;font-family:monospace;font-size:13px;color:var(--l);word-break:break-all;margin:8px 0;border:1px dashed #a3e63555}
 input,select{padding:11px;border-radius:10px;background:var(--bg);border:1px solid #334155;color:#fff;margin:5px 0;font-size:14px}
 input{width:100%}
-.ulist{max-height:220px;overflow-y:auto;margin-top:8px}
+.ulist{max-height:240px;overflow-y:auto;margin-top:8px}
 .uitem{background:var(--bg);padding:10px;border-radius:10px;margin-bottom:6px;font-size:13px;cursor:pointer;border:1px solid #1e293b}
-.promo{background:linear-gradient(135deg,#15803d,#22c55e);border-radius:15px;padding:12px 14px;cursor:pointer}
+.promo{background:linear-gradient(135deg,#15803d,#22c55e);border-radius:15px;padding:12px 14px;cursor:pointer;margin-bottom:12px}
 .mbg{display:none;position:fixed;inset:0;background:#000000cc;z-index:99;align-items:flex-end}.mbg.on{display:flex}
 .mdl{background:#111c33;width:100%;border-radius:20px 20px 0 0;padding:18px;border-top:1px solid #a3e63555}
 .fly{position:fixed;left:50%;top:42%;color:#a3e635;font-weight:900;font-size:22px;pointer-events:none;z-index:200;animation:fly 1s forwards}
+.badge1{background:#a3e63522;color:#a3e635;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800}
+.badge2{background:#3b82f622;color:#60a5fa;padding:2px 7px;border-radius:6px;font-size:11px;font-weight:800}
 </style>
 </head>
 <body>
@@ -93,7 +95,7 @@ input{width:100%}
   <div class="promo row" onclick="go('fr',nb2)"><div><b data-k="pr">+20% Speed Bonus</b><div style="font-size:12px;color:#dcfce7" data-k="prd">Invite friends & boost income!</div></div><span style="font-size:24px">🚀</span></div>
 </div>
 
-<!-- GOOGLE FİNANS TARZI BTC GRAFİĞİ -->
+<!-- GOOGLE FİNANS TARZI CANLI BTC GRAFİĞİ -->
 <div id="t-tr" class="tab">
   <div class="card" style="background:#0f172a;border-color:#1e293b">
     <small style="color:var(--m)">Market Summary &gt; Bitcoin • AI Bot</small>
@@ -135,6 +137,7 @@ input{width:100%}
   </div>
 </div>
 
+<!-- ARKADAŞLAR VE İSİMLİ REFERANS LİSTESİ -->
 <div id="t-fr" class="tab">
   <div class="card">
     <b style="font-size:17px" data-k="iv">Invite Friends (2 Levels)</b>
@@ -143,6 +146,10 @@ input{width:100%}
     <div class="row"><button class="btn bd" onclick="cp(rl)">📋 <span data-k="cp">Copy</span></button><button class="btn bb" onclick="sh()">✈️ <span data-k="in">Invite</span></button></div>
   </div>
   <div class="promo" style="display:block"><b data-k="rw">Rewards (2 Levels)</b><div style="font-size:12px;margin-top:6px">1. Level: +10 Coins & +20% Speed<br>2. Level: +5 Coins & +20% Speed</div></div>
+  <div class="card">
+    <div class="row"><b style="font-size:15px" data-k="mlst">Davet Ettiklerim</b><small style="color:var(--l);font-weight:800" id="rfTot">0</small></div>
+    <div class="ulist" id="rfl" style="margin-top:8px"><small style="color:var(--m)">Yükleniyor...</small></div>
+  </div>
 </div>
 
 <div id="t-wl" class="tab">
@@ -201,11 +208,11 @@ const sdk=document.createElement('script');sdk.src="https://telegram.org"+"/js/t
 const DB="https://"+"gamelevel-5ce18-default-rtdb"+".firebaseio.com",BOT="NexaAIpulse_bot",APP="app",ADMIN="tuncay3615";
 let s={bal:0,coins:0,refs:0,dep:0,lc:Date.now(),lg:0,la:Date.now(),refBy:"",name:""},lg="tr",btcBase=45491.54,btcVal=45491.54,curTf=0;
 const T={
-  tr:{on:"çevrimiçi",cl:"Kârı Al",hw:"Hesapla",cn:"Coin",dp:"Yatır",wd:"Çek",pr:"+20% Hız Bonusu",prd:"Arkadaş davet et, geliri katla!",gb:"Günlük Kutu",op:"Kutuyu Aç",iv:"Arkadaş Davet Et",cp:"Kopyala",in:"Davet Et",rw:"Ödüller (2 Seviye)",lk:"Çekim için minimum $10 yatırım şarttır!",tr:"İşlem",fr:"Arkadaşlar",gf:"Hediyeler",ac:"Hesap"},
-  en:{on:"online",cl:"Claim",hw:"Calc",cn:"Coins",dp:"Deposit",wd:"Withdraw",pr:"+20% Speed Bonus",prd:"Invite friends & boost income!",gb:"Daily Box",op:"Open Box",iv:"Invite Friends",cp:"Copy",in:"Invite",rw:"Rewards (2 Levels)",lk:"Min $10 deposit required to unlock withdraw!",tr:"Trade",fr:"Friends",gf:"Gifts",ac:"Account"},
-  ru:{on:"онлайн",cl:"Забрать",hw:"Расчет",cn:"Монеты",dp:"Депозит",wd:"Вывод",pr:"+20% Бонус",prd:"Приглашай друзей!",gb:"Бокс дня",op:"Открыть",iv:"Пригласить друзей",cp:"Копия",in:"Пригласить",rw:"Награды (2 уровня)",lk:"Для вывода нужен депозит от $10!",tr:"Торги",fr:"Друзья",gf:"Подарки",ac:"Аккаунт"},
-  es:{on:"en línea",cl:"Reclamar",hw:"Calc",cn:"Monedas",dp:"Depositar",wd:"Retirar",pr:"+20% Bono",prd:"¡Invita amigos!",gb:"Caja Diaria",op:"Abrir",iv:"Invitar Amigos",cp:"Copiar",in:"Invitar",rw:"Premios (2 Niveles)",lk:"¡Depósito mínimo de $10 para retirar!",tr:"Trading",fr:"Amigos",gf:"Regalos",ac:"Cuenta"},
-  ar:{on:"متصل",cl:"جمع",hw:"حاسبة",cn:"عملات",dp:"إيداع",wd:"سحب",pr:"+20% مكافأة",prd:"ادعُ أصدقاءك!",gb:"صندوق اليوم",op:"افتح",iv:"دعوة الأصدقاء",cp:"نسخ",in:"دعوة",rw:"المكافآت",lk:"مطلوب إيداع 10$ للسحب!",tr:"تداول",fr:"أصدقاء",gf:"هدايا",ac:"حساب"}
+  tr:{on:"çevrimiçi",cl:"Kârı Al",hw:"Hesapla",cn:"Coin",dp:"Yatır",wd:"Çek",pr:"+20% Hız Bonusu",prd:"Arkadaş davet et, geliri katla!",gb:"Günlük Kutu",op:"Kutuyu Aç",iv:"Arkadaş Davet Et",cp:"Kopyala",in:"Davet Et",rw:"Ödüller (2 Seviye)",mlst:"Davet Ettiklerim",lk:"Çekim için minimum $10 yatırım şarttır!",tr:"İşlem",fr:"Arkadaşlar",gf:"Hediyeler",ac:"Hesap"},
+  en:{on:"online",cl:"Claim",hw:"Calc",cn:"Coins",dp:"Deposit",wd:"Withdraw",pr:"+20% Speed Bonus",prd:"Invite friends & boost income!",gb:"Daily Box",op:"Open Box",iv:"Invite Friends",cp:"Copy",in:"Invite",rw:"Rewards (2 Levels)",mlst:"My Referrals",lk:"Min $10 deposit required to unlock withdraw!",tr:"Trade",fr:"Friends",gf:"Gifts",ac:"Account"},
+  ru:{on:"онлайн",cl:"Забрать",hw:"Расчет",cn:"Монеты",dp:"Депозит",wd:"Вывод",pr:"+20% Бонус",prd:"Приглашай друзей!",gb:"Бокс дня",op:"Открыть",iv:"Пригласить друзей",cp:"Копия",in:"Пригласить",rw:"Награды (2 уровня)",mlst:"Мои рефералы",lk:"Для вывода нужен депозит от $10!",tr:"Торги",fr:"Друзья",gf:"Подарки",ac:"Аккаунт"},
+  es:{on:"en línea",cl:"Reclamar",hw:"Calc",cn:"Monedas",dp:"Depositar",wd:"Retirar",pr:"+20% Bono",prd:"¡Invita amigos!",gb:"Caja Diaria",op:"Abrir",iv:"Invitar Amigos",cp:"Copiar",in:"Invitar",rw:"Premios (2 Niveles)",mlst:"Mis Referidos",lk:"¡Depósito mínimo de $10 para retirar!",tr:"Trading",fr:"Amigos",gf:"Regalos",ac:"Cuenta"},
+  ar:{on:"متصل",cl:"جمع",hw:"حاسبة",cn:"عملات",dp:"إيداع",wd:"سحب",pr:"+20% مكافأة",prd:"ادعُ أصدقاءك!",gb:"صندوق اليوم",op:"افتح",iv:"دعوة الأصدقاء",cp:"نسخ",in:"دعوة",rw:"المكافآت",mlst:"المحالون",lk:"مطلوب إيداع 10$ للسحب!",tr:"تداول",fr:"أصدقاء",gf:"هدايا",ac:"حساب"}
 };
 const vib=()=>{try{window.Telegram?.WebApp?.HapticFeedback?.impactOccurred('light');}catch(e){}};
 const fly=t=>{const d=document.createElement('div');d.className='fly';d.innerText=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1000);};
@@ -261,7 +268,7 @@ async function run(){
 
   window.cp=x=>{vib();if(navigator.clipboard)navigator.clipboard.writeText(x).then(()=>alert("Copied!"));};
   window.sh=()=>{vib();const url="https://"+"t.me/share/url?url="+encodeURIComponent(rl)+"&text="+encodeURIComponent("Join NexaAI!");if(tg?.openTelegramLink)tg.openTelegramLink(url);else window.open(url,'_blank');};
-  window.go=(i,e)=>{vib();document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+i).classList.add('on');if(e)e.classList.add('on');if(i=='ad')ldA();else{refU();ldB();}};
+  window.go=(i,e)=>{vib();document.querySelectorAll('.tab,.nb').forEach(x=>x.classList.remove('on'));document.getElementById('t-'+i).classList.add('on');if(e)e.classList.add('on');if(i=='ad')ldA();else{refU();ldB();if(i=='fr')ldR();}};
 
   const spd=()=>0.0144*(1+num(s.refs)*0.2);
   setInterval(()=>{const p=(Math.max(0,Date.now()-num(s.lc,Date.now()))/36e5*spd()).toFixed(9).split('.');ci.innerText=p[0];cd.innerText=p[1];},100);
@@ -275,8 +282,31 @@ async function run(){
     if(!isA)lv.innerText="★ Level "+(1+Math.floor((num(s.refs)+num(s.dep))/2));
   };
 
+  window.ldR=async()=>{
+    try{
+      const us=await(await fetch(`${DB}/users.json`)).json()||{};
+      const ent=Object.entries(us);
+      const cnt={};
+      ent.forEach(([id,v])=>{const p=String(v.refBy||"").trim();if(p)cnt[p]=(cnt[p]||0)+1;});
+      const l1=ent.filter(([id,v])=>String(v.refBy||"").trim()===uid&&id!==uid);
+      const l1Ids=new Set(l1.map(([id])=>id));
+      const l2=ent.filter(([id,v])=>l1Ids.has(String(v.refBy||"").trim())&&id!==uid);
+      rfTot.innerText=(l1.length+l2.length)+" Kişi";
+      let h="";
+      l1.forEach(([id,v])=>{
+        const sub=cnt[id]||0;
+        h+=`<div class="uitem"><div class="row"><b>👤 ${v.name||id} <span class="badge1">1. Seviye</span></b><b style="color:var(--l)">${sub} davet</b></div><small style="color:var(--m)">ID: ${id} • Yatırım: $${num(v.dep)}</small></div>`;
+      });
+      l2.forEach(([id,v])=>{
+        const sub=cnt[id]||0;
+        h+=`<div class="uitem"><div class="row"><b>👥 ${v.name||id} <span class="badge2">2. Seviye</span></b><b style="color:#60a5fa">${sub} davet</b></div><small style="color:var(--m)">ID: ${id} • Yatırım: $${num(v.dep)}</small></div>`;
+      });
+      rfl.innerHTML=h||`<small style="color:var(--m)">Henüz davet edilen kimse yok.</small>`;
+    }catch(e){}
+  };
+
   window.ldB=async()=>{try{const c=await(await fetch(`${DB}/config/btc.json?t=${Date.now()}`)).json();if(c?.price){btcBase=num(c.price,45491.54);btcVal=btcBase;bp.innerText=btcVal.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});uIn.value=(num(bIn.value,1)*btcVal).toFixed(2);if(document.activeElement!==ap)ap.value=btcVal;drawChart();}}catch(e){}};
-  window.svB=async()=>{const p=num(ap.value);if(p<=0)return alert("Fiyat girin!");await fetch(`${DB}/config/btc.json`,{method:'PUT',body:JSON.stringify({price:p})});await ldB();alert("BTC Güncellendi: $"+p);};
+  window.svB=async()=>{const p=num(ap.value);if(p<=0)return alert("Fiyat girin!");await fetch(`${DB}/config/btc.json`,{method:'PUT',body:JSON.stringify({price:p})});await ldB();alert("BTC Fiyatı Güncellendi: $"+p);};
 
   async function addRef(inv){
     if(!inv||inv===uid)return false;
