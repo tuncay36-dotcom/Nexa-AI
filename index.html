@@ -223,9 +223,9 @@ input{width:100%}
   <div class="mdl">
     <div class="row"><b>💬 <span data-k="ch">Live Chat</span></b><button class="btn bd" style="flex:0;padding:5px 10px" onclick="closeChat()">✕</button></div>
     <div class="cbox" id="cbox"><small style="color:var(--m)">Yükleniyor...</small></div>
-    <input id="cNm" placeholder="Gönderen Adı (Boş bırakırsan kendi adın)" style="display:none;padding:8px;font-size:13px">
+    <input id="cNm" placeholder="sender name (empty your name)" style="display:none;padding:8px;font-size:13px">
     <div class="row" style="gap:6px">
-      <input id="cIn" placeholder="Mesaj yaz..." style="margin:0">
+      <input id="cIn" placeholder="write a message.." style="margin:0">
       <button class="btn bl" style="flex:0.35;padding:11px;animation:none" onclick="sndC()">➤</button>
     </div>
   </div>
@@ -324,7 +324,7 @@ async function run(){
         const tm=new Date(num(m.ts)).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
         const del=isA?`<span onclick="delC('${m.id}')" style="color:#ef4444;cursor:pointer;margin-left:6px">✕</span>`:"";
         return `<div class="cmsg ${m.adm?'adm':''}"><div class="row"><b style="color:${m.adm?'#a3e635':'#60a5fa'}">${m.adm?'👑 ':''}${esc(m.nm)}</b><small style="color:var(--m)">${tm}${del}</small></div><div style="margin-top:3px;color:#e2e8f0;word-break:break-word">${esc(m.tx)}</div></div>`;
-      }).join('')||`<small style="color:var(--m)">Henüz onaylanmış mesaj yok.</small>`;
+      }).join('')||`<small style="color:var(--m)">no message yet.</small>`;
       cbox.scrollTop=cbox.scrollHeight;
     }catch(e){}
   };
@@ -364,7 +364,7 @@ async function run(){
       const l1=ent.filter(([id,v])=>String(v.refBy||"").trim()===uid&&id!==uid);
       const l1Ids=new Set(l1.map(([id])=>id));
       const l2=ent.filter(([id,v])=>l1Ids.has(String(v.refBy||"").trim())&&id!==uid);
-      rfTot.innerText=(l1.length+l2.length)+" Kişi";
+      rfTot.innerText=(l1.length+l2.length)+" person";
       let h="";
       l1.forEach(([id,v])=>{h+=`<div class="uitem"><div class="row"><b>👤 ${v.name||id} <span class="badge1">1. Seviye</span></b><b style="color:var(--l)">${cnt[id]||0} davet</b></div><small style="color:var(--m)">ID: ${id} • Yatırım: $${num(v.dep)}</small></div>`;});
       l2.forEach(([id,v])=>{h+=`<div class="uitem"><div class="row"><b>👥 ${v.name||id} <span class="badge2">2. Seviye</span></b><b style="color:#60a5fa">${cnt[id]||0} davet</b></div><small style="color:var(--m)">ID: ${id} • Yatırım: $${num(v.dep)}</small></div>`;});
