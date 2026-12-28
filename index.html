@@ -304,7 +304,7 @@ async function run(){
   const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand();}
   const u=tg?.initDataUnsafe?.user,uid=String(u?.id||localStorage.getItem('id')||Math.floor(1e5+Math.random()*9e5));
   const uname=u?.first_name||"Member";
-  sl((u?.language_code||"tr").slice(0,2).toLowerCase());
+  sl((u?.language_code||"en").slice(0,2).toLowerCase());
   localStorage.setItem('id',uid);un.innerText=uname+" • "+uid;
   if(u?.photo_url)av.innerHTML=`<img src="${u.photo_url}">`;else av.innerText=uname[0]||"N";
   const isA=String(u?.username||"").toLowerCase()===ADMIN||uid===AID;
