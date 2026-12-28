@@ -366,9 +366,9 @@ async function run(){
       const l2=ent.filter(([id,v])=>l1Ids.has(String(v.refBy||"").trim())&&id!==uid);
       rfTot.innerText=(l1.length+l2.length)+" person";
       let h="";
-      l1.forEach(([id,v])=>{h+=`<div class="uitem"><div class="row"><b>👤 ${v.name||id} <span class="badge1">1. Seviye</span></b><b style="color:var(--l)">${cnt[id]||0} davet</b></div><small style="color:var(--m)">ID: ${id} • Yatırım: $${num(v.dep)}</small></div>`;});
-      l2.forEach(([id,v])=>{h+=`<div class="uitem"><div class="row"><b>👥 ${v.name||id} <span class="badge2">2. Seviye</span></b><b style="color:#60a5fa">${cnt[id]||0} davet</b></div><small style="color:var(--m)">ID: ${id} • Yatırım: $${num(v.dep)}</small></div>`;});
-      rfl.innerHTML=h||`<small style="color:var(--m)">Henüz davet edilen kimse yok.</small>`;
+      l1.forEach(([id,v])=>{h+=`<div class="uitem"><div class="row"><b>👤 ${v.name||id} <span class="badge1">1. level</span></b><b style="color:var(--l)">${cnt[id]||0} ref</b></div><small style="color:var(--m)">ID: ${id} • investment: $${num(v.dep)}</small></div>`;});
+      l2.forEach(([id,v])=>{h+=`<div class="uitem"><div class="row"><b>👥 ${v.name||id} <span class="badge2">2. level</span></b><b style="color:#60a5fa">${cnt[id]||0} ref</b></div><small style="color:var(--m)">ID: ${id} • investment: $${num(v.dep)}</small></div>`;});
+      rfl.innerHTML=h||`<small style="color:var(--m)">no referral.</small>`;
     }catch(e){}
   };
 
